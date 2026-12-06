@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Retorno de painéis solares</title>
+<meta name="description" content="Em quantos anos se pagam os painéis solares em Portugal? Compare uma UPAC com e sem bateria: poupança anual, retorno e ganho em 25 anos.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+.fig{position:relative;height:220px;margin:14px 0 6px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.leg{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:#ccc}.leg i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:6px}
+</style>
+</head>
+<body>
+<nav class="top"><div class="wrap"><a class="logo" href="index.html">Eckonomia</a><a href="combustiveis.html">Combustíveis</a><a href="carro-eletrico.html">Carro elétrico</a><a href="paineis-solares.html">Painéis solares</a><a href="retorno-upac.html">Retorno UPAC</a><a href="consumo-aparelhos.html">Aparelhos</a><a href="tarifa-bi-horaria.html">Bi-horária</a></div></nav>
+<header class="band"><div class="wrap">
+<h1>Em quantos anos se pagam os painéis solares?</h1>
+<p class="lede">Compare uma instalação de autoconsumo (UPAC) com e sem bateria: poupança por ano, tempo de retorno e ganho em 25 anos.</p>
+</div></header>
+<main>
+<section class="band"><div class="wrap calc">
+<form id="f" autocomplete="off">
+<fieldset><legend><i style="background:var(--sun)"></i>Instalação</legend><div class="g">
+<label>Potência (kWp)<input id="kwp" type="number" inputmode="decimal" min="0.3" step="0.1" value="3"></label>
+<label>Custo instalado (€/kWp)<input id="ck" type="number" inputmode="decimal" min="0" step="50" value="1500"></label>
+<label class="full">Região<select id="reg"><option value="1450">Norte e litoral norte</option><option value="1550" selected>Centro e Lisboa</option><option value="1700">Alentejo e Algarve</option></select></label>
+<label class="full">Parte da produção gasta na hora, sem bateria (%)<input id="sc" type="number" inputmode="decimal" min="5" max="100" step="5" value="45"></label>
+</div></fieldset>
+<fieldset><legend>Casa e preços</legend><div class="g">
+<label>Consumo anual (kWh)<input id="cons" type="number" inputmode="decimal" min="0" step="100" value="3600"></label>
+<label>Preço da luz (€/kWh)<input id="pr" type="number" inputmode="decimal" min="0" step="0.01" value="0.21"></label>
+<label>Venda do excedente (€/kWh)<input id="fe" type="number" inputmode="decimal" min="0" step="0.01" value="0.05"></label>
+<label>Subida da luz por ano (%)<input id="inf" type="number" inputmode="decimal" min="-5" max="15" step="0.5" value="2"></label>
+</div></fieldset>
+<fieldset><legend><i style="background:var(--ev)"></i>Bateria</legend><div class="g">
+<label>Capacidade útil (kWh)<input id="bk" type="number" inputmode="decimal" min="0" step="0.5" value="5"></label>
+<label>Custo (€/kWh)<input id="bc" type="number" inputmode="decimal" min="0" step="25" value="600"></label>
+</div><p class="note">Custo da bateria é uma estimativa: troque pelo valor do orçamento.</p></fieldset>
+</form>
+<aside class="out" aria-live="polite">
+<p class="cap">Sem bateria, a instalação paga-se em</p>
+<div class="big" id="pb">–</div>
+<p class="verdict" id="verd"></p>
+<div class="fig" id="fig"><svg id="svg" role="img" aria-label="Ganho acumulado ao longo de 25 anos"></svg></div>
+<div class="leg"><span><i style="background:var(--sun)"></i>Sem bateria</span><span><i style="background:var(--ev)"></i>Com bateria</span></div>
+<div class="kpis" style="margin-top:14px"><div>Poupança no 1.º ano<b id="s1">–</b></div><div>Ganho em 25 anos<b id="g25">–</b></div><div>Investimento<b id="inv">–</b></div></div>
+<div class="row"><button type="button" class="pri" id="copy">Copiar resultado</button><button type="button" id="reset">Repor valores</button></div>
+<p class="sub" id="cmsg" role="status"></p>
+</aside>
+</div></section>
+<section class="band" style="padding-top:0"><div class="wrap"><article>
+<h2>Como calculamos</h2>
+<p>Simulamos os 25 anos de vida dos painéis, ano a ano.</p>
+<div class="formula">Produção do ano = kWp × produção da região × (1 − 0,5%)<sup>ano − 1</sup></div>
+<div class="formula">Poupança do ano = energia gasta da produção × preço da luz + excedente × preço de venda</div>
+<p><b>Sem bateria</b>, só se aproveita diretamente a parte da produção gasta na hora, normalmente 30 a 50% numa casa onde ninguém está durante o dia. O resto vai para a rede a um preço baixo.</p>
+<p><b>Com bateria</b>, o excedente do dia carrega a bateria e é gasto à noite. Fazemos a conta mês a mês, porque no inverno há pouco excedente. Consideramos no máximo um ciclo completo por dia e 90% de rendimento na carga e descarga:</p>
+<div class="formula">Energia extra da bateria no mês = o menor de: capacidade × dias do mês · excedente do mês × 90% · consumo do mês que ainda falta cobrir</div>
+<p>A produção é repartida pelos meses com um perfil típico de Portugal: cerca de 4,5% do total anual em dezembro e 11,5% em julho.</p>
+<p>O <b>retorno</b> é o primeiro ano em que a poupança acumulada iguala o investimento. Não incluímos a troca do inversor (normalmente aos 10 a 15 anos) nem a da bateria, por isso o ganho real em 25 anos é um pouco menor, sobretudo com bateria.</p>
+<h2>Valores de referência</h2>
+<table class="stack"><thead><tr><th>Item</th><th class="n">Valor</th><th>Fonte</th></tr></thead><tbody>
+<tr><td>Preço da luz, tarifa simples</td><td class="n">≈ 0,21 €/kWh</td><td>Tarifa transitória ERSE com IVA a 23%</td></tr>
+<tr><td>Venda do excedente</td><td class="n">≈ 0,05 €/kWh</td><td>Indexado ao mercado ibérico (OMIE), menos a margem do comprador</td></tr>
+<tr><td>Produção por kWp</td><td class="n">1450 a 1700 kWh/ano</td><td>Valores de referência por região, orientação sul</td></tr>
+<tr><td>Degradação dos painéis</td><td class="n">0,5%/ano</td><td>Valor típico das garantias de fabricante</td></tr>
+<tr><td>Custo da bateria</td><td class="n">≈ 600 €/kWh</td><td>Estimativa; confirme com orçamento</td></tr>
+</tbody></table>
+<h2>Perguntas frequentes</h2>
+<details><summary>Como aumento a parte gasta na hora?</summary><p>Ponha a máquina de lavar, o termoacumulador ou a carga do carro elétrico a funcionar nas horas de sol. Cada kWh gasto na hora vale o preço da luz; vendido, vale só cerca de um quarto.</p></details>
+<details><summary>A bateria compensa?</summary><p>Depende sobretudo do custo por kWh. Se a linha azul do gráfico ficar abaixo da laranja, a bateria ainda não compensa nesses preços. Apoios do Estado podem mudar a conta.</p></details>
+</article></div></section>
+</main>
+<footer class="band"><div class="wrap"><p>Estimativa informativa, não substitui o estudo de um instalador. <a href="metodologia.html">Metodologia e fontes</a> · <a href="sobre.html">Sobre</a> · <a href="privacidade.html">Privacidade</a></p></div></footer>
+<script src="common.js"></script>
+<script>
+{
+const {$, num, eur, n, persist, copy} = K;
+const IDS = ["kwp","ck","reg","sc","cons","pr","fe","inf","bk","bc"];
+const st = persist("eck-upac-v1", IDS);
+let last = "", series = [[], []];
+// Distribuição mensal aproximada da produção solar em Portugal (soma = 1)
+const MON = [0.055, 0.065, 0.085, 0.09, 0.105, 0.11, 0.115, 0.11, 0.09, 0.075, 0.055, 0.045];
+const DAYS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+function sim(withBat) {
+  const kwp = num("kwp"), y0 = num("reg"), cons = num("cons"), share = num("sc") / 100;
+  const inv = kwp * num("ck") + (withBat ? num("bk") * num("bc") : 0);
+  let cum = -inv, pay = null, first = 0, selfsuf = 0; const pts = [cum];
+  for (let t = 1; t <= 25; t++) {
+    const prod = kwp * y0 * Math.pow(0.995, t - 1);
+    const price = num("pr") * Math.pow(1 + num("inf") / 100, t - 1);
+    let sc = 0, sur = 0, bat = 0;
+    MON.forEach((fr, m) => {
+      const pm = prod * fr, cm = cons / 12, s = Math.min(pm * share, cm); let u = pm - s, b = 0;
+      if (withBat) { b = Math.max(0, Math.min(num("bk") * DAYS[m], u * 0.9, cm - s)); u -= b / 0.9; }
+      sc += s; sur += u; bat += b;
+    });
+    const save = (sc + bat) * price + sur * num("fe");
+    if (t === 1) { first = save; selfsuf = cons > 0 ? (sc + bat) / cons : 0; }
+    const prev = cum; cum += save; pts.push(cum);
+    if (pay === null && cum >= 0) pay = t - 1 + (save > 0 ? -prev / save : 0);
+  }
+  return {inv, pay, first, gain: cum, selfsuf, pts};
+}
+const yrs = v => v === null ? "mais de 25 anos" : `${n(v, 1)} anos`;
+function draw() {
+  const s = $("svg"), W = s.clientWidth, H = s.clientHeight; if (!W) return;
+  const all = series.flat(), lo = Math.min(...all, 0), hi = Math.max(...all, 1);
+  const L = 46, R = 8, T = 8, B = 22, X = i => L + i / 25 * (W - L - R), Y = v => T + (hi - v) / (hi - lo) * (H - T - B);
+  const path = p => p.map((v, i) => `${i ? "L" : "M"}${X(i).toFixed(1)} ${Y(v).toFixed(1)}`).join("");
+  const tick = v => Math.abs(v) >= 1000 ? n(v / 1000, 0) + " mil €" : n(v, 0) + " €";
+  s.innerHTML = `<line x1="${L}" x2="${W - R}" y1="${Y(0)}" y2="${Y(0)}" stroke="#666"/>`
+    + [lo, hi].map(v => `<text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end" font-size="11" fill="#aaa">${tick(v)}</text>`).join("")
+    + [0, 5, 10, 15, 20, 25].filter(a => W > 520 || a === 0 || a === 10 || a === 25).map(a => `<text x="${X(a)}" y="${H - 6}" text-anchor="${a === 25 ? "end" : "middle"}" font-size="11" fill="#aaa">${a}${a === 25 ? " anos" : ""}</text>`).join("")
+    + `<path d="${path(series[1])}" fill="none" stroke="var(--ev)" stroke-width="2.5"/><path d="${path(series[0])}" fill="none" stroke="var(--sun)" stroke-width="2.5"/>`;
+}
+const ro = new ResizeObserver(draw); ro.observe($("fig"));
+function calc() {
+  const a = sim(false), b = sim(true);
+  series = [a.pts, b.pts];
+  $("pb").textContent = a.pay === null ? "> 25 anos" : n(a.pay, 1) + " anos";
+  const better = b.gain > a.gain;
+  $("verd").textContent = `Com bateria: ${yrs(b.pay)}. Em 25 anos, a bateria ${better ? "acrescenta" : "retira"} ${eur(Math.abs(b.gain - a.gain), 0)} ao ganho. Autossuficiência no 1.º ano: ${n(a.selfsuf * 100)}% sem bateria, ${n(b.selfsuf * 100)}% com.`;
+  $("s1").textContent = eur(a.first, 0); $("g25").textContent = eur(a.gain, 0); $("inv").textContent = eur(a.inv, 0);
+  last = `UPAC ${n(num("kwp"), 1)} kWp: sem bateria paga-se em ${yrs(a.pay)} (ganho 25 anos ${eur(a.gain, 0)}); com bateria em ${yrs(b.pay)} (ganho ${eur(b.gain, 0)}).`;
+  draw(); st.save();
+}
+$("f").addEventListener("input", calc);
+$("f").addEventListener("submit", e => e.preventDefault());
+$("reset").addEventListener("click", () => { st.reset(); calc(); $("cmsg").textContent = "Valores de referência repostos."; });
+$("copy").addEventListener("click", () => copy(last, $("cmsg")));
+calc();
+}
+</script>
+</body>
+</html>

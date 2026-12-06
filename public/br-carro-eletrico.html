@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elétrico vs gasolina vs etanol</title>
+<meta name="description" content="Calculadora grátis: quanto custa rodar com carro elétrico, gasolina ou etanol por mês. Compare a recarga em casa e em eletroposto com o preço dos combustíveis.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: direto, prático, de posto de estrada — números grandes, pouca conversa
+   IDEA: o mostrador de uma bomba de combustível / placa de preços do posto
+   PICTURE: o resultado ao vivo — economia mensal enorme + três barras de custo
+   COLOUR and TYPE: amarelo-sinalização dominante, preto, azul elétrico como acento; Barlow (letreiro de estrada)
+   LAYOUT: faixa amarela com título; calculadora em duas colunas (entradas | resultado), empilha no celular; texto explicativo abaixo */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#121212);--ink:light-dark(#111111,#f2f2f2);--mut:light-dark(#555,#b5b5b5);
+--y:#ffd200;--yink:#111;--ev:light-dark(#0050e6,#4d8dff);--gas:light-dark(#d9341a,#ff6a4d);--eta:light-dark(#8a6d00,#e0bf3a);
+--card:light-dark(#f4f4f1,#1d1d1d);--line:light-dark(#dcdcd6,#333)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{background:var(--y);color:var(--yink);padding-bottom:clamp(20px,3vw,36px)}
+h1{font:800 clamp(34px,6vw,52px)/1.05 "Barlow Condensed",Barlow,sans-serif;margin:0 0 10px;text-wrap:balance;max-width:20ch}
+.lede{margin:0;max-width:62ch;font-size:17px}
+h2{font:800 clamp(26px,3.4vw,34px)/1.1 "Barlow Condensed",Barlow,sans-serif;margin:0 0 12px;text-wrap:balance}
+.calc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(20px,3vw,40px);align-items:start}
+@media(max-width:820px){.calc{grid-template-columns:minmax(0,1fr)}.out{order:-1}}
+fieldset{border:0;margin:0 0 18px;padding:0}
+legend{font:600 18px/1.2 "Barlow Condensed",sans-serif;padding:0;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+legend i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
+.g .full{grid-column:1/-1}
+label{display:block;font-size:14px;color:var(--mut)}
+input,select{display:block;width:100%;margin-top:4px;font:500 16px Barlow,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:8px;padding:10px 11px;min-height:44px}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--ev);outline-offset:1px}
+.out{position:sticky;top:12px;background:#111;color:#f5f5f5;border-radius:16px;padding:clamp(18px,3vw,30px);box-shadow:0 18px 40px -20px rgba(0,0,0,.5)}
+@media(max-width:820px){.out{position:static}}
+.big{font:800 clamp(44px,9vw,76px)/1 "Barlow Condensed",sans-serif;color:var(--y);white-space:nowrap;margin:4px 0 2px}
+.cap{font-size:15px;color:#cfcfcf;margin:0}
+.verdict{margin:6px 0 18px;font-size:17px}
+.bars{display:grid;gap:14px;margin:18px 0}
+.bar .top{display:flex;justify-content:space-between;gap:10px;font-size:15px}
+.bar .top b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.track{height:22px;background:#262626;border-radius:6px;overflow:hidden;margin-top:5px}
+.fill{height:100%;border-radius:6px;transition:width .35s ease}
+@media(prefers-reduced-motion:reduce){.fill{transition:none}}
+.sub{font-size:13px;color:#aaa;margin-top:3px}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;border-top:1px solid #333;padding-top:14px}
+.kpis div{font-size:13px;color:#bbb}.kpis b{display:block;font:600 22px/1.2 "Barlow Condensed",sans-serif;color:#fff;white-space:nowrap}
+@media(max-width:420px){.kpis{grid-template-columns:minmax(0,1fr)}}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+button{font:600 15px Barlow,sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1.5px solid #555;background:transparent;color:#f5f5f5;cursor:pointer}
+button.pri{background:var(--y);border-color:var(--y);color:#111}
+.note{font-size:13px;color:var(--mut);margin-top:6px}
+article{max-width:70ch}
+article p,article li{font-size:17px}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:8px 0 18px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}td.n,th.n{text-align:right;white-space:nowrap}
+details{border-bottom:1px solid var(--line);padding:12px 0}summary{font-weight:600;cursor:pointer;font-size:17px;min-height:28px}
+footer{font-size:13px;color:var(--mut);border-top:1px solid var(--line)}
+a{color:var(--ev)}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<h1>Carro elétrico, gasolina ou etanol: quanto você gasta por mês?</h1>
+<p class="lede">Coloque quantos quilômetros roda, o preço da luz e dos combustíveis na sua cidade e veja na hora quanto custa cada opção e quanto o elétrico economiza.</p>
+</div></header>
+
+<main>
+<section class="band"><div class="wrap calc">
+<form id="f" autocomplete="off">
+<fieldset><legend>Seu uso</legend>
+<div class="g">
+<label class="full">Quilômetros por mês<input id="km" type="number" inputmode="decimal" min="0" step="50" value="1000"></label>
+</div></fieldset>
+
+<fieldset><legend><i style="background:var(--ev)"></i>Carro elétrico</legend>
+<div class="g">
+<label class="full">Modelo<select id="evm"></select></label>
+<label>Consumo (kWh/100 km)<input id="evc" type="number" inputmode="decimal" min="1" step="0.1"></label>
+<label>Perdas na recarga (%)<input id="loss" type="number" inputmode="decimal" min="0" max="40" step="1" value="10"></label>
+<label>Tarifa em casa (R$/kWh)<input id="th" type="number" inputmode="decimal" min="0" step="0.01" value="1.00"></label>
+<label>Eletroposto (R$/kWh)<input id="tp" type="number" inputmode="decimal" min="0" step="0.05" value="2.00"></label>
+<label class="full">Quanto recarrega fora de casa (%)<input id="pp" type="number" inputmode="decimal" min="0" max="100" step="5" value="0"></label>
+</div>
+<p class="note">A tarifa em casa já deve incluir impostos e bandeira. Veja o valor total da sua conta dividido pelos kWh consumidos.</p>
+</fieldset>
+
+<fieldset><legend><i style="background:var(--gas)"></i>Carro a combustão</legend>
+<div class="g">
+<label class="full">Modelo<select id="icm"></select></label>
+<label>Gasolina (km/l)<input id="kg" type="number" inputmode="decimal" min="1" step="0.1"></label>
+<label>Etanol (km/l)<input id="ke" type="number" inputmode="decimal" min="1" step="0.1"></label>
+<label>Preço gasolina (R$/l)<input id="pg" type="number" inputmode="decimal" min="0" step="0.01" value="6.47"></label>
+<label>Preço etanol (R$/l)<input id="pe" type="number" inputmode="decimal" min="0" step="0.01" value="4.15"></label>
+</div></fieldset>
+<p class="note">Valores iniciais: médias nacionais da ANP (novembro de 2026), tarifa residencial aproximada com impostos e consumo homologado pelo Inmetro. Troque pelos da sua cidade.</p>
+</form>
+
+<aside class="out" aria-live="polite">
+<p class="cap" id="lead">Com o elétrico você economiza por mês</p>
+<div class="big" id="save">R$ 0</div>
+<p class="verdict" id="verd"></p>
+<div class="bars" id="bars"></div>
+<div class="kpis">
+<div>Economia por ano<b id="yr">–</b></div>
+<div>Em 5 anos<b id="y5">–</b></div>
+<div>Energia por mês<b id="kwh">–</b></div>
+</div>
+<div class="row"><button type="button" class="pri" id="copy">Copiar resultado</button><button type="button" id="reset">Restaurar valores</button></div>
+<p class="sub" id="cmsg" role="status"></p>
+</aside>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap"><article>
+<h2>Como o cálculo é feito</h2>
+<p>O custo de cada opção é calculado por quilômetro e depois multiplicado pela distância que você roda no mês.</p>
+<ul>
+<li><b>Elétrico:</b> consumo (kWh/100 km) ÷ 100 × (1 + perdas) × preço médio do kWh. O preço médio mistura a tarifa de casa e a do eletroposto conforme a porcentagem que você informou.</li>
+<li><b>Gasolina e etanol:</b> preço do litro ÷ quilômetros por litro.</li>
+</ul>
+<p>As <b>perdas na recarga</b> representam a energia que se perde no carregador e na bateria. Em recarga lenta em casa ficam normalmente em torno de 10%. Por isso a conta de luz sobe um pouco mais do que o consumo do painel mostra.</p>
+
+<h2>Valores de referência usados</h2>
+<table>
+<thead><tr><th>Item</th><th class="n">Valor</th><th>Fonte</th></tr></thead>
+<tbody id="refs"></tbody>
+</table>
+
+<h2>Perguntas frequentes</h2>
+<details><summary>Etanol ou gasolina: qual compensa?</summary><p>A regra conhecida é que o etanol compensa quando custa menos de 70% do preço da gasolina. A calculadora vai além: compara o custo real por quilômetro do seu carro, porque cada motor tem uma diferença própria de consumo entre os dois combustíveis.</p></details>
+<details><summary>Quanto a conta de luz sobe com um carro elétrico?</summary><p>Veja o número “Energia por mês” acima: são os kWh que a recarga acrescenta à sua conta, já com as perdas. Multiplique pela sua tarifa para ter o valor em reais. A calculadora já faz isso na barra azul.</p></details>
+<details><summary>E se eu carregar só em eletroposto?</summary><p>Coloque 100% em “Quanto recarrega fora de casa”. Como os eletropostos pagos costumam cobrar o dobro ou mais do kWh residencial, a vantagem do elétrico diminui bastante, mas em geral continua abaixo da gasolina.</p></details>
+<details><summary>Os consumos do Inmetro são reais?</summary><p>São medidos em laboratório, num ciclo que mistura cidade e estrada. No dia a dia, ar-condicionado, velocidade alta e o jeito de dirigir aumentam o gasto, tanto no elétrico quanto no carro a combustão. Se souber o consumo real do seu carro, use-o.</p></details>
+<details><summary>A calculadora considera o preço do carro e a manutenção?</summary><p>Não. Ela compara só o custo de energia e combustível para rodar. Preço de compra, seguro, IPVA, revisões e desvalorização mudam bastante de modelo para modelo e entram numa conta separada.</p></details>
+</article></div></section>
+</main>
+
+<footer class="band"><div class="wrap">
+<p>Estimativa para fins informativos. Preços de combustível e tarifas de energia variam por estado, cidade e distribuidora. Confira os valores da sua região antes de decidir.</p>
+</div></footer>
+
+<script>
+{
+const EV=[
+ {n:"BYD Dolphin Mini GS (Inmetro)",c:11.4},
+ {n:"BYD Dolphin Mini GL (Inmetro)",c:10.8},
+ {n:"Compacto elétrico (uso real, aprox.)",c:14},
+ {n:"SUV elétrico (uso real, aprox.)",c:16.5},
+ {n:"Outro / personalizado",c:null}];
+const IC=[
+ {n:"Hyundai HB20 1.0 manual (Inmetro)",g:14.2,e:10.2},
+ {n:"Hatch 1.0 popular (aprox.)",g:13,e:9.1},
+ {n:"SUV compacto 1.0 turbo (aprox.)",g:11.5,e:8},
+ {n:"Outro / personalizado",g:null,e:null}];
+const REFS=[
+ ["Gasolina comum","R$ 6,47/l","ANP, média nacional (nov/2026)"],
+ ["Etanol hidratado","R$ 4,15/l","ANP, média nacional (1 a 7/11/2026)"],
+ ["Tarifa residencial com impostos","≈ R$ 1,00/kWh","Aproximação: ANEEL prevê R$ 0,85/kWh sem tributos em dez/2026"],
+ ["Eletroposto pago","≈ R$ 2,00/kWh","Média aproximada de mercado"],
+ ["BYD Dolphin Mini GS","11,4 kWh/100 km","Inmetro PBEV 2026 (0,41 MJ/km)"],
+ ["Hyundai HB20 1.0 manual","14,2 / 10,2 km/l","Inmetro, ciclo combinado"]];
+const $=id=>document.getElementById(id);
+const brl=v=>v.toLocaleString("pt-BR",{style:"currency",currency:"BRL",maximumFractionDigits:v>=1000?0:2});
+const brl0=v=>v.toLocaleString("pt-BR",{style:"currency",currency:"BRL",maximumFractionDigits:0});
+const num=id=>{const v=parseFloat(String($(id).value).replace(",","."));return isFinite(v)?v:0};
+$("evm").innerHTML=EV.map((m,i)=>`<option value="${i}">${m.n}</option>`).join("");
+$("icm").innerHTML=IC.map((m,i)=>`<option value="${i}">${m.n}</option>`).join("");
+$("refs").innerHTML=REFS.map(r=>`<tr><td>${r[0]}</td><td class="n">${r[1]}</td><td>${r[2]}</td></tr>`).join("");
+const IDS=["km","evm","evc","loss","th","tp","pp","icm","kg","ke","pg","pe"];
+const DEF={};
+function applyEV(){const m=EV[$("evm").value];if(m.c!=null)$("evc").value=m.c}
+function applyIC(){const m=IC[$("icm").value];if(m.g!=null){$("kg").value=m.g;$("ke").value=m.e}}
+applyEV();applyIC();
+IDS.forEach(id=>DEF[id]=$(id).value);
+try{const s=JSON.parse(localStorage.getItem("calc-ev-v1")||"null");if(s)IDS.forEach(id=>{if(s[id]!=null)$(id).value=s[id]})}catch(e){}
+let last="";
+function calc(){
+ const km=num("km"),c=num("evc"),loss=num("loss")/100,pp=Math.min(Math.max(num("pp"),0),100)/100;
+ const price=(1-pp)*num("th")+pp*num("tp");
+ const kwh=km*c/100*(1+loss);
+ const ev=kwh*price;
+ const kg=num("kg"),ke=num("ke");
+ const gas=kg>0?km/kg*num("pg"):0, eta=ke>0?km/ke*num("pe"):0;
+ const rows=[{n:"Elétrico",v:ev,col:"var(--ev)"},{n:"Etanol",v:eta,col:"var(--eta)"},{n:"Gasolina",v:gas,col:"var(--gas)"}];
+ const max=Math.max(...rows.map(r=>r.v),0.01);
+ $("bars").innerHTML=rows.map(r=>`<div class="bar"><div class="top"><span>${r.n}</span><b>${brl(r.v)}/mês</b></div><div class="track"><div class="fill" style="width:${(r.v/max*100).toFixed(1)}%;background:${r.col}"></div></div><div class="sub">${km>0?brl(r.v/km*100):"–"} a cada 100 km</div></div>`).join("");
+ const best=eta>0&&eta<gas?{n:"etanol",v:eta}:{n:"gasolina",v:gas};
+ const s=best.v-ev;
+ $("lead").textContent=s>=0?"Com o elétrico você economiza por mês":"Neste cenário o elétrico custa a mais por mês";
+ $("save").textContent=brl0(Math.abs(s));
+ const ratio=num("pg")>0?num("pe")/num("pg"):0;
+ const etaBest=eta>0&&eta<gas;
+ $("verd").textContent=`Comparado com o ${best.n}, a opção mais barata entre os combustíveis. `+(gas>0&&eta>0?`O etanol está a ${Math.round(ratio*100)}% do preço da gasolina e, no seu carro, ${etaBest?"compensa mais":"não compensa"}.`:"");
+ $("yr").textContent=brl0(s*12);$("y5").textContent=brl0(s*60);
+ $("kwh").textContent=Math.round(kwh).toLocaleString("pt-BR")+" kWh";
+ last=`${km.toLocaleString("pt-BR")} km/mês — Elétrico: ${brl(ev)} | Etanol: ${brl(eta)} | Gasolina: ${brl(gas)}. Economia do elétrico vs ${best.n}: ${brl0(s)}/mês (${brl0(s*12)}/ano).`;
+ try{const o={};IDS.forEach(id=>o[id]=$(id).value);localStorage.setItem("calc-ev-v1",JSON.stringify(o))}catch(e){}
+}
+$("f").addEventListener("input",e=>{
+ if(e.target.id==="evm")applyEV();
+ if(e.target.id==="icm")applyIC();
+ if(e.target.id==="evc"){$("evm").value=EV.length-1}
+ if(e.target.id==="kg"||e.target.id==="ke"){$("icm").value=IC.length-1}
+ calc()});
+$("f").addEventListener("submit",e=>e.preventDefault());
+$("reset").addEventListener("click",()=>{IDS.forEach(id=>$(id).value=DEF[id]);calc();$("cmsg").textContent="Valores de referência restaurados."});
+$("copy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(last);$("cmsg").textContent="Resultado copiado."}catch(e){$("cmsg").textContent=last}});
+calc();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Metodologia e fontes</title>
+<meta name="description" content="Como a Eckonomia faz as contas: fórmulas, pressupostos e fontes de cada calculadora.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav class="top"><div class="wrap"><a class="logo" href="index.html">Eckonomia</a><a href="combustiveis.html">Combustíveis</a><a href="carro-eletrico.html">Carro elétrico</a><a href="paineis-solares.html">Painéis solares</a><a href="retorno-upac.html">Retorno UPAC</a><a href="consumo-aparelhos.html">Aparelhos</a><a href="tarifa-bi-horaria.html">Bi-horária</a></div></nav>
+<header class="band"><div class="wrap">
+<h1>Metodologia e fontes</h1>
+<p class="lede">Todas as calculadoras usam fórmulas simples e públicas. Aqui estão os pressupostos de cada uma e de onde vêm os valores de referência. Última revisão: dezembro de 2026.</p>
+</div></header>
+<main><section class="band"><div class="wrap"><article>
+<h2>Princípios</h2>
+<ul>
+<li>Todos os valores de referência podem ser alterados pelo utilizador.</li>
+<li>Os preços incluem IVA. Na eletricidade aplicamos 23% a todo o consumo. A taxa reduzida em parte do consumo de algumas casas baixa um pouco o preço real.</li>
+<li>Comparamos custos de energia. Preço de compra, manutenção e custos fixos da fatura ficam de fora, salvo indicação.</li>
+</ul>
+<h2>Pressupostos por calculadora</h2>
+<h3>Carro elétrico vs combustão</h3>
+<ul><li>Perdas na carga de 10% em carga lenta.</li><li>Preço do kWh = média ponderada entre casa e posto público.</li></ul>
+<h3>Painéis solares</h3>
+<ul><li>Produção anual por kWp, orientação sul: 1450 (norte), 1550 (centro e Lisboa) e 1700 kWh/kWp (Alentejo e Algarve).</li><li>Fatores de orientação: sudeste ou sudoeste 0,95; este ou oeste 0,85. São estimativas de engenharia; o PVGIS da Comissão Europeia dá o valor exato para cada morada.</li><li>Área: cerca de 210 W por m² de painel (eficiência de cerca de 21%).</li></ul>
+<h3>Retorno da UPAC</h3>
+<ul><li>Simulação ano a ano durante 25 anos.</li><li>Degradação dos painéis de 0,5% por ano.</li><li>Cálculo mês a mês, com um perfil típico de produção em Portugal (de cerca de 4,5% do total anual em dezembro a 11,5% em julho) e consumo igual todos os meses.</li><li>Bateria: no máximo um ciclo completo por dia e 90% de rendimento na carga e descarga.</li><li>Não inclui a troca do inversor nem a da bateria.</li></ul>
+<h3>Tarifa bi-horária</h3>
+<ul><li>Compara só a energia; o custo da potência contratada é muito parecido nas duas opções.</li><li>Ponto de equilíbrio = (fora de vazio − simples) ÷ (fora de vazio − vazio).</li></ul>
+<h2>Fontes</h2>
+<div class="scroll"><table class="stack"><thead><tr><th>Valor</th><th>Fonte</th><th>Data</th></tr></thead><tbody>
+<tr><td>Tarifas transitórias BTN: simples 0,1711; fora de vazio 0,2045; vazio 0,1143 €/kWh, sem IVA</td><td><a href="https://www.erse.pt/media/hjab13zj/diretiva-erse-4-2026-ajuste-tenergia-se-4t2026.pdf">ERSE, Diretiva 4/2026</a></td><td>4.º trim. 2026</td></tr>
+<tr><td>Proposta de variação média de +1,5% em janeiro de 2027</td><td><a href="https://www.erse.pt/media/xomgtpjd/comunicado_proposta_tse_2027_.pdf">ERSE, proposta de tarifas 2027</a></td><td>2026</td></tr>
+<tr><td>Novos períodos horários (vazio às 22h30 na bi-horária)</td><td><a href="https://www.erse.pt/media/4kply050/comunicado_novos-per%C3%ADodos-hor%C3%A1rios.pdf">ERSE, comunicado</a></td><td>2026</td></tr>
+<tr><td>Mudança de opção horária sem permanência de 12 meses</td><td><a href="https://www.erse.pt/comunicacao/comunicados/erse-aprova-regulamento-tarifario-do-setor-eletrico/">ERSE, regulamento tarifário</a></td><td>2026</td></tr>
+<tr><td>Gasolina 95: 1,823 €/l; gasóleo: 1,986 €/l; GPL Auto: 1,036 €/l (média com descontos)</td><td><a href="https://simula.pt/noticias/gasoleo-gasolina-precos-30-novembro-2026/">DGEG, via simula.pt</a></td><td>30 nov. 2026</td></tr>
+<tr><td>Posto público: 0,30 a 0,55 €/kWh</td><td><a href="https://www.e-konomista.pt/carregar-eletrico-fora-de-casa/">E-konomista</a></td><td>2026</td></tr>
+<tr><td>Consumo de elétricos: 15 a 25 kWh/100 km</td><td><a href="https://www.ayvens.com/pt-pt/mobilidade-eletrica/custos/">Ayvens</a></td><td>2026</td></tr>
+<tr><td>Produção por kWp por região; custo de 3 kWp: 4000 a 6000 €</td><td><a href="https://simula.pt/simuladores/simulador_paineis_solares">Simula.pt</a></td><td>2026</td></tr>
+<tr><td>Excedente pago ao preço OMIE, cerca de 0,05 a 0,08 €/kWh</td><td><a href="https://solarsizecalculator.pages.dev/pt/solar-calculator-portugal">Solar Calculator Portugal</a></td><td>2026</td></tr>
+</tbody></table></div>
+<p>Encontrou um erro ou um valor desatualizado? Diga-nos e corrigimos.</p>
+</article></div></section></main>
+<footer class="band"><div class="wrap"><p>Eckonomia · <a href="sobre.html">Sobre</a> · <a href="privacidade.html">Privacidade</a></p></div></footer>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</body>
+</html>

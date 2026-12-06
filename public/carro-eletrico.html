@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elétrico vs gasolina vs gasóleo</title>
+<meta name="description" content="Quanto custa por mês andar de carro elétrico em Portugal, a carregar em casa ou na rede Mobi.E, comparado com gasolina e gasóleo.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav class="top"><div class="wrap"><a class="logo" href="index.html">Eckonomia</a><a href="combustiveis.html">Combustíveis</a><a href="carro-eletrico.html">Carro elétrico</a><a href="paineis-solares.html">Painéis solares</a><a href="retorno-upac.html">Retorno UPAC</a><a href="consumo-aparelhos.html">Aparelhos</a><a href="tarifa-bi-horaria.html">Bi-horária</a></div></nav>
+<header class="band"><div class="wrap">
+<h1>Carro elétrico, gasolina ou gasóleo: quanto gasta por mês?</h1>
+<p class="lede">Indique quantos quilómetros faz e onde carrega. A calculadora mostra o custo mensal de cada opção e quanto o elétrico poupa.</p>
+</div></header>
+<main>
+<section class="band"><div class="wrap calc">
+<form id="f" autocomplete="off">
+<fieldset><legend>Utilização</legend><div class="g">
+<label class="full">Quilómetros por mês<input id="km" type="number" inputmode="decimal" min="0" step="50" value="1000"></label>
+</div></fieldset>
+<fieldset><legend><i style="background:var(--ev)"></i>Carro elétrico</legend><div class="g">
+<label class="full">Tipo de carro<select id="evm"><option value="15">Citadino ou compacto (15 kWh/100 km)</option><option value="17" selected>Familiar médio (17 kWh/100 km)</option><option value="20">SUV elétrico (20 kWh/100 km)</option><option value="">Outro (escrevo o consumo)</option></select></label>
+<label>Consumo (kWh/100 km)<input id="evc" type="number" inputmode="decimal" min="1" step="0.1" value="17"></label>
+<label>Perdas na carga (%)<input id="loss" type="number" inputmode="decimal" min="0" max="40" step="1" value="10"></label>
+<label>Preço em casa (€/kWh)<input id="th" type="number" inputmode="decimal" min="0" step="0.01" value="0.21"></label>
+<label>Posto público (€/kWh)<input id="tp" type="number" inputmode="decimal" min="0" step="0.01" value="0.45"></label>
+<label class="full">Quanto carrega fora de casa (%)<input id="pp" type="number" inputmode="decimal" min="0" max="100" step="5" value="10"></label>
+</div><p class="note">Com tarifa bi-horária e carga à noite, use o preço de vazio (cerca de 0,14 €/kWh com IVA no mercado regulado).</p></fieldset>
+<fieldset><legend><i style="background:var(--gas)"></i>Carros a combustão</legend><div class="g">
+<label>Gasolina (l/100 km)<input id="cg" type="number" inputmode="decimal" min="1" step="0.1" value="6.5"></label>
+<label>Preço gasolina 95 (€/l)<input id="pg" type="number" inputmode="decimal" min="0" step="0.01" value="1.82"></label>
+<label>Gasóleo (l/100 km)<input id="cd" type="number" inputmode="decimal" min="1" step="0.1" value="5.5"></label>
+<label>Preço gasóleo (€/l)<input id="pd" type="number" inputmode="decimal" min="0" step="0.01" value="1.99"></label>
+</div></fieldset>
+<p class="note">Valores iniciais de referência de 30 de novembro de 2026. Troque pelos do seu carro e do seu contrato.</p>
+</form>
+<aside class="out" aria-live="polite">
+<p class="cap" id="lead">Com o elétrico poupa por mês</p>
+<div class="big" id="save">0 €</div>
+<p class="verdict" id="verd"></p>
+<div class="bars" id="bars"></div>
+<div class="kpis"><div>Poupança por ano<b id="yr">–</b></div><div>Em 5 anos<b id="y5">–</b></div><div>Eletricidade por mês<b id="kwh">–</b></div></div>
+<div class="row"><button type="button" class="pri" id="copy">Copiar resultado</button><button type="button" id="reset">Repor valores</button></div>
+<p class="sub" id="cmsg" role="status"></p>
+</aside>
+</div></section>
+<section class="band" style="padding-top:0"><div class="wrap"><article>
+<h2>Como calculamos</h2>
+<p>Calculamos o custo de cada opção por quilómetro e multiplicamos pelos quilómetros do mês.</p>
+<div class="formula">Elétrico (€/mês) = km × consumo ÷ 100 × (1 + perdas) × preço médio do kWh</div>
+<p>O preço médio do kWh mistura o preço de casa e o do posto público, na proporção que indicou.</p>
+<div class="formula">Combustão (€/mês) = km × consumo (l/100 km) ÷ 100 × preço do litro</div>
+<p>As <b>perdas na carga</b> são a energia que se perde no carregador e na bateria, normalmente perto de 10% em carga lenta. A conta da luz sobe, por isso, um pouco mais do que o consumo indicado no painel do carro.</p>
+<h2>Valores de referência</h2>
+<table class="stack"><thead><tr><th>Item</th><th class="n">Valor</th><th>Fonte</th></tr></thead><tbody>
+<tr><td>Eletricidade em casa, tarifa simples</td><td class="n">≈ 0,21 €/kWh</td><td>Tarifa transitória ERSE (0,1711 €/kWh) com IVA a 23%</td></tr>
+<tr><td>Eletricidade em casa, vazio</td><td class="n">≈ 0,14 €/kWh</td><td>Tarifa transitória ERSE (0,1143 €/kWh) com IVA a 23%</td></tr>
+<tr><td>Posto público</td><td class="n">0,30 a 0,55 €/kWh</td><td>Varia com a potência do posto e o operador</td></tr>
+<tr><td>Gasolina 95 simples</td><td class="n">≈ 1,82 €/l</td><td>DGEG, preço médio com descontos, 30 de novembro de 2026 (<a href="combustiveis.html">preços desta semana</a>)</td></tr>
+<tr><td>Gasóleo simples</td><td class="n">≈ 1,99 €/l</td><td>DGEG, preço médio com descontos, 30 de novembro de 2026</td></tr>
+<tr><td>Consumo de um elétrico</td><td class="n">15 a 25 kWh/100 km</td><td>Intervalo típico; varia com o modelo e a estrada</td></tr>
+</tbody></table>
+<h2>Perguntas frequentes</h2>
+<details><summary>Compensa carregar só na rua?</summary><p>Coloque 100% em “Quanto carrega fora de casa”. Na rede pública o kWh custa duas a três vezes mais do que em casa, por isso a poupança cai bastante. Mesmo assim, com os preços atuais do gasóleo, o elétrico tende a continuar mais barato.</p></details>
+<details><summary>A tarifa bi-horária ajuda?</summary><p>Ajuda muito se carregar à noite. Use a <a href="tarifa-bi-horaria.html">calculadora da bi-horária</a> para ver se compensa para a casa toda.</p></details>
+<details><summary>A calculadora inclui o preço do carro?</summary><p>Não. Compara só o custo de energia e combustível. Preço de compra, IUC, seguro e manutenção ficam de fora.</p></details>
+</article></div></section>
+</main>
+<footer class="band"><div class="wrap"><p>Estimativa informativa. Os preços variam com o comercializador, o posto e a região. <a href="metodologia.html">Metodologia e fontes</a> · <a href="sobre.html">Sobre</a> · <a href="privacidade.html">Privacidade</a></p></div></footer>
+<script src="common.js"></script>
+<script>
+{
+const {$, num, eur, n, bars, persist, copy} = K;
+const IDS = ["km","evm","evc","loss","th","tp","pp","cg","pg","cd","pd"];
+const st = persist("eck-ev-pt-v2", IDS);
+let last = "";
+function calc() {
+  const km = num("km"), pp = Math.min(Math.max(num("pp"), 0), 100) / 100;
+  const price = (1 - pp) * num("th") + pp * num("tp");
+  const kwh = km * num("evc") / 100 * (1 + num("loss") / 100);
+  const ev = kwh * price, gas = km * num("cg") / 100 * num("pg"), die = km * num("cd") / 100 * num("pd");
+  const per = v => km > 0 ? `${eur(v / km * 100)} a cada 100 km` : "";
+  bars($("bars"), [
+    {n: "Elétrico", v: ev, col: "var(--ev)", sub: per(ev)},
+    {n: "Gasolina", v: gas, col: "var(--gas)", sub: per(gas)},
+    {n: "Gasóleo", v: die, col: "var(--die)", sub: per(die)}], v => eur(v) + "/mês");
+  const best = gas <= die ? {n: "gasolina", v: gas} : {n: "gasóleo", v: die};
+  const s = best.v - ev;
+  $("lead").textContent = s >= 0 ? "Com o elétrico poupa por mês" : "Neste cenário o elétrico custa mais por mês";
+  $("save").textContent = eur(Math.abs(s), 0);
+  $("verd").textContent = `Em comparação com o carro a ${best.n}, a opção a combustão mais barata nestes valores.`;
+  $("yr").textContent = eur(s * 12, 0); $("y5").textContent = eur(s * 60, 0);
+  $("kwh").textContent = n(kwh) + " kWh";
+  last = `${n(km)} km/mês: elétrico ${eur(ev)}, gasolina ${eur(gas)}, gasóleo ${eur(die)}. Poupança do elétrico: ${eur(s, 0)}/mês.`;
+  st.save();
+}
+$("f").addEventListener("input", e => {
+  if (e.target.id === "evm" && $("evm").value) $("evc").value = $("evm").value;
+  if (e.target.id === "evc") $("evm").value = "";
+  calc();
+});
+$("f").addEventListener("submit", e => e.preventDefault());
+$("reset").addEventListener("click", () => { st.reset(); calc(); $("cmsg").textContent = "Valores de referência repostos."; });
+$("copy").addEventListener("click", () => copy(last, $("cmsg")));
+calc();
+}
+</script>
+</body>
+</html>

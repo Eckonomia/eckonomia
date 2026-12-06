@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preço dos combustíveis hoje</title>
+<meta name="description" content="Preço médio do gasóleo, da gasolina 95 e do GPL Auto em Portugal esta semana, com a variação face à semana passada, a previsão para a próxima semana e quanto custa atestar.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+.board{background:#111;color:#f5f5f5;border-radius:16px;padding:clamp(16px,3vw,28px);box-shadow:0 18px 40px -20px rgba(0,0,0,.5)}
+.fuels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0}
+@media(max-width:700px){.fuels{grid-template-columns:minmax(0,1fr)}}
+.fuel{padding:14px 18px;border-left:1px solid #2c2c2c}.fuel:first-child{border-left:0}
+@media(max-width:700px){.fuel{border-left:0;border-top:1px solid #2c2c2c;padding:14px 0}.fuel:first-child{border-top:0}}
+.fuel h3{margin:0;color:#ddd;font:600 18px/1.2 "Barlow Condensed",sans-serif}
+.fuel .p{font:800 clamp(44px,8vw,64px)/1 "Barlow Condensed",sans-serif;color:var(--y);white-space:nowrap;margin:6px 0;font-variant-numeric:tabular-nums}
+.fuel .p small{font:500 16px Barlow,sans-serif;color:#bbb}
+.chg{font-size:14px;color:#ccc}.chg b{white-space:nowrap}.dn{color:#5fd38a}.up{color:#ff7a5c}
+.when{font-size:13px;color:#aaa;margin:0 0 6px}
+.fig{position:relative;height:260px;margin-top:10px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.leg{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--mut)}.leg i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:6px}
+.two{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border-radius:14px;padding:18px}
+.card .big2{font:800 40px/1 "Barlow Condensed",sans-serif;white-space:nowrap}
+</style>
+</head>
+<body>
+<nav class="top"><div class="wrap"><a class="logo" href="index.html">Eckonomia</a><a href="combustiveis.html">Combustíveis</a><a href="carro-eletrico.html">Carro elétrico</a><a href="paineis-solares.html">Painéis solares</a><a href="retorno-upac.html">Retorno UPAC</a><a href="consumo-aparelhos.html">Aparelhos</a><a href="tarifa-bi-horaria.html">Bi-horária</a></div></nav>
+<header class="band"><div class="wrap">
+<h1>Preço dos combustíveis esta semana</h1>
+<p class="lede" id="lede">Preço médio em Portugal continental, com descontos, segundo a Direção-Geral de Energia e Geologia. Atualizado todas as segundas-feiras.</p>
+</div></header>
+<main>
+<section class="band"><div class="wrap">
+<div class="board" aria-live="polite">
+<p class="when" id="when"></p>
+<div class="fuels" id="fuels"></div>
+</div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap two">
+<div>
+<h2 style="margin-top:0">Evolução nas últimas semanas</h2>
+<div class="leg"><span><i style="background:var(--die)"></i>Gasóleo simples</span><span><i style="background:var(--gas)"></i>Gasolina 95 simples</span></div>
+<div class="fig" id="fig"><svg id="svg" role="img" aria-label="Preço semanal do gasóleo e da gasolina"></svg></div>
+<p class="note" id="yoy"></p>
+</div>
+<div>
+<div class="card" id="fc"></div>
+<div class="card" style="margin-top:16px">
+<h3 style="margin-top:0">Quanto custa atestar?</h3>
+<div class="g">
+<label>Combustível<select id="ft"><option value="0">Gasóleo simples</option><option value="1">Gasolina 95 simples</option><option value="2">GPL Auto</option></select></label>
+<label>Litros<input id="lt" type="number" inputmode="decimal" min="1" step="1" value="50"></label>
+</div>
+<p style="margin:14px 0 0">Ao preço médio desta semana: <span class="big2" id="fill">–</span></p>
+<p class="note">Quer comparar com um carro elétrico? Veja a <a href="carro-eletrico.html">calculadora elétrico vs combustão</a>.</p>
+</div>
+</div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap"><article>
+<h2>Perguntas frequentes</h2>
+<details><summary>Porque é que o preço muda à segunda-feira?</summary><p>Os postos costumam atualizar os preços no início da semana, acompanhando as cotações internacionais da semana anterior e eventuais mudanças no imposto (ISP) publicadas em portaria.</p></details>
+<details><summary>O preço médio é o que vou pagar?</summary><p>É uma média de todos os postos do continente. Postos de hipermercado e de marcas brancas costumam ficar abaixo da média; postos em autoestradas, acima.</p></details>
+<details><summary>De onde vêm as previsões?</summary><p>As previsões para a semana seguinte são publicadas às sextas-feiras pelo Automóvel Club de Portugal (ACP), com base nas cotações e em fontes do setor. Podem falhar, sobretudo quando o Governo muda o desconto do ISP.</p></details>
+<h2>Fontes</h2>
+<ul>
+<li>Preços médios diários: Direção-Geral de Energia e Geologia (DGEG), compilados em <a href="https://simula.pt/noticias/gasoleo-gasolina-precos-30-novembro-2026/">simula.pt</a>.</li>
+<li>Previsão semanal: Automóvel Club de Portugal (ACP), via <a href="https://economiafinancas.com/?p=90601">Economia e Finanças</a>.</li>
+<li>Relatórios semanais de preços: <a href="https://www.erse.pt/combustiveis-e-gpl/o-setor/">ERSE</a>.</li>
+</ul>
+</article></div></section>
+</main>
+<footer class="band"><div class="wrap"><p>Eckonomia · <a href="sobre.html">Sobre</a> · <a href="privacidade.html">Privacidade</a> · <a href="metodologia.html">Metodologia e fontes</a></p></div></footer>
+<script src="common.js"></script>
+<script>
+{
+// ===== Dados: atualizar todas as segundas-feiras =====
+// Preço médio (€/l) em Portugal continental, com descontos, DGEG. Uma linha por segunda-feira.
+const WEEKS = [
+  {d: "2026-11-02", die: 2.205, gas: 2.006, gpl: 0.974},
+  {d: "2026-11-09", die: 2.135, gas: 1.922, gpl: 1.016},
+  {d: "2026-11-16", die: 2.078, gas: 1.887, gpl: null},
+  {d: "2026-11-23", die: 2.040, gas: 1.856, gpl: null},
+  {d: "2026-11-30", die: 1.986, gas: 1.823, gpl: 1.036}
+];
+const YEAR_AGO = {d: "2025-11-30", die: 1.630, gas: 1.716, gpl: 0.823};
+const FORECAST = {from: "2026-12-07", to: "2026-12-13", die: 1.994, gas: 1.858, src: "ACP"};
+// =====================================================
+const {$, num, eur, n} = K;
+const MES = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+const dia = s => `${Number(s.slice(8))} de ${MES.at(Number(s.slice(5, 7)) - 1)}`;
+const p3 = v => v.toLocaleString("pt-PT", {minimumFractionDigits: 3, maximumFractionDigits: 3});
+const last = WEEKS.at(-1), prev = WEEKS.at(-2);
+const lastOf = k => [...WEEKS].reverse().find(w => w[k] != null);
+const prevOf = k => { const ws = WEEKS.filter(w => w[k] != null); return ws.at(-2); };
+const chg = (a, b) => { if (a == null || b == null) return ""; const c = (a - b) * 100; const cls = c < 0 ? "dn" : c > 0 ? "up" : ""; return `<b class="${cls}">${c < 0 ? "▼" : c > 0 ? "▲" : "="} ${n(Math.abs(c), 1)} cênt.</b>`; };
+$("when").textContent = `Semana de ${dia(last.d)} de ${last.d.slice(0, 4)}`;
+const FUELS = [["die", "Gasóleo simples"], ["gas", "Gasolina 95 simples"], ["gpl", "GPL Auto"]];
+$("fuels").innerHTML = FUELS.map(([k, name]) => {
+  const w = lastOf(k), pw = prevOf(k);
+  return `<div class="fuel"><h3>${name}</h3><div class="p">${p3(w[k])} <small>€/l</small></div><div class="chg">${chg(w[k], pw && pw[k])} face a ${dia(pw.d)}</div><div class="chg">Há um ano: ${p3(YEAR_AGO[k])} €/l</div></div>`;
+}).join("");
+const yo = k => ((last[k] / YEAR_AGO[k] - 1) * 100);
+$("yoy").textContent = `Face a há um ano, o gasóleo está ${n(yo("die"), 1)}% mais caro e a gasolina 95 ${n(yo("gas"), 1)}% mais cara.`;
+const fd = (FORECAST.die - last.die) * 100, fg = (FORECAST.gas - last.gas) * 100;
+$("fc").innerHTML = `<h3 style="margin-top:0">Previsão para ${dia(FORECAST.from)} a ${dia(FORECAST.to)}</h3>
+<p style="margin:0 0 6px">Gasóleo: <b>${p3(FORECAST.die)} €/l</b> <span class="${fd > 0 ? "up" : "dn"}" style="filter:brightness(.8)">(${fd > 0 ? "+" : "−"}${n(Math.abs(fd), 1)} cênt.)</span></p>
+<p style="margin:0">Gasolina 95: <b>${p3(FORECAST.gas)} €/l</b> <span class="${fg > 0 ? "up" : "dn"}" style="filter:brightness(.8)">(${fg > 0 ? "+" : "−"}${n(Math.abs(fg), 1)} cênt.)</span></p>
+<p class="note">Previsão do ${FORECAST.src}. Comparada com a média de ${dia(last.d)}; pode mudar se o desconto do ISP for alterado.</p>`;
+function fill() {
+  const k = FUELS.at(Number($("ft").value))[0];
+  $("fill").textContent = eur(num("lt") * lastOf(k)[k]);
+}
+$("ft").addEventListener("input", fill); $("lt").addEventListener("input", fill); fill();
+function draw() {
+  const s = $("svg"), W = s.clientWidth, H = s.clientHeight; if (!W) return;
+  const vals = WEEKS.flatMap(w => [w.die, w.gas]), lo = Math.min(...vals) - 0.03, hi = Math.max(...vals) + 0.03;
+  const L = 44, R = 12, T = 12, B = 26, N = WEEKS.length - 1;
+  const X = i => L + i / N * (W - L - R), Y = v => T + (hi - v) / (hi - lo) * (H - T - B);
+  const path = k => WEEKS.map((w, i) => `${i ? "L" : "M"}${X(i).toFixed(1)} ${Y(w[k]).toFixed(1)}`).join("");
+  const ticks = [lo + 0.03, (lo + hi) / 2, hi - 0.03];
+  const lab = w => `${Number(w.d.slice(8))}/${Number(w.d.slice(5, 7))}`;
+  s.innerHTML = ticks.map(v => `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end" font-size="11" fill="var(--mut)">${n(v, 2)} €</text>`).join("")
+    + WEEKS.map((w, i) => `<text x="${X(i)}" y="${H - 6}" text-anchor="${i === 0 ? "start" : i === N ? "end" : "middle"}" font-size="11" fill="var(--mut)">${lab(w)}</text>`).join("")
+    + `<path d="${path("die")}" fill="none" stroke="var(--die)" stroke-width="2.5"/><path d="${path("gas")}" fill="none" stroke="var(--gas)" stroke-width="2.5"/>`
+    + WEEKS.map((w, i) => `<circle cx="${X(i)}" cy="${Y(w.die)}" r="3.5" fill="var(--die)"/><circle cx="${X(i)}" cy="${Y(w.gas)}" r="3.5" fill="var(--gas)"/>`).join("")
+    + `<text x="${X(N) - 6}" y="${Y(last.die) - 10}" text-anchor="end" font-size="12" font-weight="600" fill="var(--ink)">${p3(last.die)}</text><text x="${X(N) - 6}" y="${Y(last.gas) + 18}" text-anchor="end" font-size="12" font-weight="600" fill="var(--ink)">${p3(last.gas)}</text>`;
+}
+const ro = new ResizeObserver(draw); ro.observe($("fig"));
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eckonomia</title>
+<meta name="description" content="Calculadoras grátis para poupar em energia em Portugal: carro elétrico, painéis solares, retorno de UPAC, consumo de aparelhos e tarifa bi-horária.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center}
+@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}}
+.board{background:#111;color:#f5f5f5;border-radius:16px;padding:clamp(16px,3vw,26px);box-shadow:0 18px 40px -20px rgba(0,0,0,.5)}
+.board h2{color:var(--y);margin:0 0 4px;font-size:26px}.board .when{font-size:13px;color:#aaa;margin:0 0 10px}
+.price{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:9px 0;border-top:1px solid #2c2c2c}
+.price span{font-size:15px;color:#ddd}.price b{font:800 28px/1 "Barlow Condensed",sans-serif;color:var(--y);white-space:nowrap;font-variant-numeric:tabular-nums}
+.price small{font:500 14px Barlow,sans-serif;color:#bbb}
+.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:0 32px}
+.tool{display:block;padding:18px 0;border-bottom:1.5px solid var(--line);color:var(--ink);text-decoration:none}
+.tool:hover h3{text-decoration:underline}
+.tool h3{margin:0 0 4px;font-size:24px}.tool p{margin:0;color:var(--mut)}
+.tool .go{color:var(--ev);font-weight:600;white-space:nowrap}
+</style>
+</head>
+<body>
+<nav class="top"><div class="wrap"><a class="logo" href="index.html">Eckonomia</a><a href="combustiveis.html">Combustíveis</a><a href="carro-eletrico.html">Carro elétrico</a><a href="paineis-solares.html">Painéis solares</a><a href="retorno-upac.html">Retorno UPAC</a><a href="consumo-aparelhos.html">Aparelhos</a><a href="tarifa-bi-horaria.html">Bi-horária</a></div></nav>
+<header class="band"><div class="wrap hero">
+<div>
+<h1>As contas da energia, feitas em segundos</h1>
+<p class="lede">Calculadoras grátis para decidir com números: carro elétrico ou a combustão, painéis solares, bateria, tarifa bi-horária. Preços de referência atualizados todos os meses, com as fontes à vista.</p>
+</div>
+<div class="board" aria-label="Preços de referência do mês">
+<h2>Preços de referência</h2>
+<p class="when">Portugal continental · semana de 30 de novembro de 2026</p>
+<div class="price"><span>Gasóleo simples</span><b>1,99 <small>€/l</small></b></div>
+<div class="price"><span>Gasolina 95 simples</span><b>1,82 <small>€/l</small></b></div>
+<div class="price"><span>Luz, tarifa simples</span><b>0,21 <small>€/kWh</small></b></div>
+<div class="price"><span>Luz, vazio bi-horária</span><b>0,14 <small>€/kWh</small></b></div>
+<div class="price"><span>Posto público</span><b>0,30–0,55 <small>€/kWh</small></b></div>
+<a href="combustiveis.html" style="display:block;color:var(--y);font-size:14px;margin-top:8px">Ver preços dos combustíveis desta semana →</a></div>
+</div></header>
+<main>
+<section class="band"><div class="wrap">
+<h2 style="margin-top:0">Calculadoras</h2>
+<div class="tools">
+<a class="tool" href="combustiveis.html"><h3>Preço dos combustíveis esta semana</h3><p>Gasóleo, gasolina e GPL: preço médio, variação e previsão. <span class="go">Ver preços →</span></p></a>
+<a class="tool" href="carro-eletrico.html"><h3>Carro elétrico vs gasolina vs gasóleo</h3><p>Quanto gasta por mês e quanto poupa, a carregar em casa ou na rua. <span class="go">Calcular →</span></p></a>
+<a class="tool" href="paineis-solares.html"><h3>Quantos painéis solares preciso</h3><p>Potência, número de painéis, área e custo a partir do seu consumo. <span class="go">Calcular →</span></p></a>
+<a class="tool" href="retorno-upac.html"><h3>Retorno dos painéis, com e sem bateria</h3><p>Em quantos anos se pagam e quanto ganha em 25 anos. <span class="go">Calcular →</span></p></a>
+<a class="tool" href="consumo-aparelhos.html"><h3>Consumo de aparelhos</h3><p>O que mais pesa na fatura da luz, em kWh e em euros. <span class="go">Calcular →</span></p></a>
+<a class="tool" href="tarifa-bi-horaria.html"><h3>Simples ou bi-horária</h3><p>A partir de que consumo no vazio a bi-horária compensa. <span class="go">Calcular →</span></p></a>
+<a class="tool" href="br-carro-eletrico.html"><h3>Brasil: elétrico vs gasolina vs etanol</h3><p>A versão brasileira, com preços da ANP e tarifas da ANEEL. <span class="go">Calcular →</span></p></a>
+</div>
+</div></section>
+</main>
+<footer class="band"><div class="wrap"><p>Eckonomia · estimativas informativas, não substituem um orçamento profissional. <a href="metodologia.html">Metodologia e fontes</a> · <a href="sobre.html">Sobre</a> · <a href="privacidade.html">Privacidade</a></p></div></footer>
+</body>
+</html>
