@@ -108,11 +108,13 @@ $("fuels").innerHTML = FUELS.map(([k, name]) => {
 }).join("");
 const yo = k => ((last[k] / YEAR_AGO[k] - 1) * 100);
 $("yoy").textContent = `Face a há um ano, o gasóleo está ${n(yo("die"), 1)}% mais caro e a gasolina 95 ${n(yo("gas"), 1)}% mais cara.`;
+if (!FORECAST || FORECAST.to <= last.d) { $("fc").innerHTML = `<h3 style="margin-top:0">Previsão para a próxima semana</h3><p class="note" style="margin:0">A previsão do ACP é publicada à sexta-feira e aparece aqui assim que sair.</p>`; } else {
 const fd = (FORECAST.die - last.die) * 100, fg = (FORECAST.gas - last.gas) * 100;
 $("fc").innerHTML = `<h3 style="margin-top:0">Previsão para ${dia(FORECAST.from)} a ${dia(FORECAST.to)}</h3>
 <p style="margin:0 0 6px">Gasóleo: <b>${p3(FORECAST.die)} €/l</b> <span class="${fd > 0 ? "up" : "dn"}" style="filter:brightness(.8)">(${fd > 0 ? "+" : "−"}${n(Math.abs(fd), 1)} cênt.)</span></p>
 <p style="margin:0">Gasolina 95: <b>${p3(FORECAST.gas)} €/l</b> <span class="${fg > 0 ? "up" : "dn"}" style="filter:brightness(.8)">(${fg > 0 ? "+" : "−"}${n(Math.abs(fg), 1)} cênt.)</span></p>
 <p class="note">Previsão do ${FORECAST.src}. Comparada com a média de ${dia(last.d)}; pode mudar se o desconto do ISP for alterado.</p>`;
+}
 function fill() {
   const k = FUELS.at(Number($("ft").value))[0];
   $("fill").textContent = eur(num("lt") * lastOf(k)[k]);
