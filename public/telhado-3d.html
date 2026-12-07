@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painéis solares no seu telhado em 3D</title>
+<meta name="description" content="Desenhe o seu telhado em 3D, oriente a casa em relação ao sol e veja quantos painéis solares cabem, quanto produzem e qual a melhor inclinação para a sua cidade.">
+<link rel="canonical" href="https://eckonomia.pt/telhado-3d.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Eckonomia"><meta property="og:locale" content="pt_PT">
+<meta property="og:title" content="Painéis solares no seu telhado em 3D"><meta property="og:description" content="Desenhe o telhado, oriente a casa e veja quantos painéis cabem e quanto produzem.">
+<meta property="og:url" content="https://eckonomia.pt/telhado-3d.html"><meta property="og:image" content="https://eckonomia.pt/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+.app{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:clamp(16px,2.5vw,32px);align-items:start}
+@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}.stage{order:-1}}
+.stage{position:sticky;top:12px}
+@media(max-width:900px){.stage{position:static}}
+.view{position:relative;height:min(68vh,620px);min-height:360px;border-radius:16px;overflow:hidden;background:#cfe3f3;touch-action:none}
+@media(max-width:900px){.view{height:58vh}}
+.view canvas{display:block;width:100%;height:100%}
+.load{position:absolute;inset:0;display:grid;place-items:center;color:#0f2742;font-weight:600}
+.tb{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px}
+.tb button{width:44px;height:44px;padding:0;border-radius:10px;background:rgba(15,39,66,.85);border:0;color:#fff;font-size:18px;line-height:1}
+.hint{position:absolute;left:12px;bottom:10px;right:64px;font-size:12px;color:#0f2742;background:rgba(255,255,255,.8);border-radius:8px;padding:6px 10px}
+.sunbar{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 16px;margin-top:12px}
+.sunbar label{font-size:14px}
+input[type=range]{padding:0;border:0;min-height:32px;accent-color:#f5a623}
+.steps h2{font-size:20px;margin:0 0 8px}
+.step{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:12px}
+.step h2 span{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--navy);color:#fff;font-size:14px;margin-right:8px;vertical-align:2px}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 10px}
+.seg button{flex:1 1 0;min-width:96px;color:var(--ink);border-color:var(--line);font-size:14px;padding:6px 8px}
+.seg button[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+.faces{display:grid;gap:10px;margin-top:6px}
+.face{border-radius:12px;background:var(--card);padding:12px 14px}
+.face h3{margin:0 0 4px;font-size:16px}
+.face .row2{display:flex;justify-content:space-between;gap:10px;font-size:14px;flex-wrap:wrap}
+.face .btns{display:flex;gap:8px;margin-top:8px}.face .btns button{min-height:36px;font-size:13px;color:var(--ink);border-color:var(--line)}
+.res{background:var(--navy);color:#fff;border-radius:16px;padding:16px 18px;margin-top:14px}
+.res .kp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media(max-width:520px){.res .kp{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.res .kp div{font-size:12px;color:#b9c7d6}.res .kp b{display:block;font-size:22px;color:#fff;white-space:nowrap}
+.res .kp b.g{color:var(--save)}
+.res p{margin:10px 0 0;font-size:14px;color:#dbe3ec}
+.res a{color:var(--y)}
+[hidden]{display:none!important}
+.tip{font-size:13px;color:var(--mut);margin:6px 0 0}
+</style>
+</head>
+<body>
+<nav class="top"><div class="wrap"><a class="logo" href="index.html">Eck<b>o</b>nomia</a><a href="combustiveis.html">Combustíveis</a><a href="carro-eletrico.html">Carro elétrico</a><a href="paineis-solares.html">Painéis solares</a><a href="retorno-upac.html">Retorno UPAC</a><a href="consumo-aparelhos.html">Aparelhos</a><a href="tarifa-bi-horaria.html">Bi-horária</a><a href="minha-poupanca.html">A minha poupança</a></div></nav>
+<header class="band" style="padding-bottom:20px"><div class="wrap">
+<h1>Os painéis solares no seu telhado, em 3D</h1>
+<p class="lede">Desenhe o telhado, rode a casa em relação ao sol e veja quantos painéis cabem, quanto produz cada lado e qual a melhor inclinação para a sua cidade.</p>
+</div></header>
+<main><section class="band" style="padding-top:24px"><div class="wrap app">
+
+<form id="f" class="steps" autocomplete="off">
+<div class="step"><h2><span>1</span>Onde fica a casa</h2>
+<label>Cidade (capital de distrito mais próxima)<select id="city"></select></label>
+<p class="tip" id="cityinfo"></p>
+</div>
+
+<div class="step"><h2><span>2</span>O telhado</h2>
+<div class="seg" role="group" aria-label="Tipo de telhado">
+<button type="button" data-t="2">Duas águas</button><button type="button" data-t="1">Uma água</button><button type="button" data-t="0">Plano com suporte</button>
+</div>
+<input id="type" type="hidden" value="2">
+<div class="g">
+<label>Comprimento da casa (m)<input id="L" type="number" inputmode="decimal" min="3" max="40" step="0.5" value="12"></label>
+<label id="lA">Largura da água A (m)<input id="A" type="number" inputmode="decimal" min="1" max="20" step="0.1" value="5"></label>
+<label id="lB">Largura da água B (m)<input id="B" type="number" inputmode="decimal" min="1" max="20" step="0.1" value="5"></label>
+<label id="lT">Inclinação do telhado (°)<input id="tilt" type="number" inputmode="decimal" min="0" max="60" step="1" value="25"></label>
+<label id="lW" hidden>Largura do terraço (m)<input id="W" type="number" inputmode="decimal" min="2" max="30" step="0.5" value="8"></label>
+<label id="lS" hidden>Inclinação dos suportes (°)<input id="stilt" type="number" inputmode="decimal" min="5" max="60" step="1" value="33"></label>
+</div>
+<p class="tip" id="roofinfo">A largura de cada água é medida ao longo do telhado, do beiral à cumeeira.</p>
+</div>
+
+<div class="step"><h2><span>3</span>Orientação em relação ao sol</h2>
+<label>Para onde está virada a água A: <b id="azv"></b><input id="az" type="range" min="0" max="355" step="5" value="180"></label>
+<p class="tip">Sul (180°) é a melhor direção em Portugal. Este e oeste perdem cerca de 15%; norte perde bastante mais.</p>
+</div>
+
+<div class="step"><h2><span>4</span>Os painéis</h2>
+<div class="g">
+<label>Potência de cada painel (W)<input id="pw" type="number" inputmode="decimal" min="100" max="800" step="5" value="450"></label>
+<label>Consumo da casa (kWh/mês)<input id="cons" type="number" inputmode="decimal" min="0" step="10" value="300"></label>
+</div>
+<p class="tip">Toque num painel no desenho para o tirar ou voltar a pôr. Painel padrão de 1,72 × 1,13 m.</p>
+<div class="faces" id="faces"></div>
+</div>
+</form>
+
+<div class="stage">
+<div class="view" id="view"><div class="load" id="load">A carregar o 3D…</div>
+<div class="tb"><button type="button" id="zin" aria-label="Aproximar">+</button><button type="button" id="zout" aria-label="Afastar">−</button><button type="button" id="rl" aria-label="Rodar para a esquerda">⟲</button><button type="button" id="rr" aria-label="Rodar para a direita">⟳</button><button type="button" id="top" aria-label="Vista de cima">⬒</button></div>
+<div class="hint">Arraste para rodar · dois dedos ou roda do rato para aproximar · toque num painel para o tirar</div>
+</div>
+<div class="sunbar">
+<label>Época do ano: <b id="mv"></b><input id="mon" type="range" min="0" max="11" step="1" value="5"></label>
+<label>Hora solar: <b id="hv"></b><input id="hr" type="range" min="6" max="20" step="0.5" value="13"></label>
+</div>
+<div class="res" aria-live="polite">
+<div class="kp"><div>Painéis<b id="rn">–</b></div><div>Potência<b id="rk">–</b></div><div>Produção por ano<b id="rp" class="g">–</b></div><div>Do seu consumo<b id="rc">–</b></div></div>
+<p id="rtxt"></p>
+<p><a id="rlink" href="retorno-upac.html">Ver em quantos anos se paga →</a></p>
+<div id="acts"></div>
+<p class="sub" id="cmsg" role="status"></p>
+</div>
+</div>
+
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap"><article>
+<h2>Como calculamos</h2>
+<p><b>Quantos painéis cabem:</b> em cada água do telhado deixamos 30 cm livres junto às bordas e 2 cm entre painéis, e encaixamos painéis de 1,72 × 1,13 m na vertical. No telhado plano, as filas de suportes ficam afastadas o suficiente para não se fazerem sombra ao meio-dia de 21 de dezembro, quando o sol está mais baixo.</p>
+<p><b>Quanto produz cada água:</b> simulamos a radiação solar hora a hora ao longo de um ano típico na latitude da sua cidade (posição do sol, radiação direta, radiação difusa pelo modelo de Hay-Davies e reflexão do solo). Comparamos cada água com um painel virado a sul na inclinação ideal, e aplicamos essa proporção à produção de referência da região.</p>
+<div class="formula">Produção da água = kWp da água × produção de referência da região × (radiação na água ÷ radiação ideal)</div>
+<p><b>Melhor inclinação:</b> é a inclinação que, virada a sul, recebe mais radiação ao longo do ano na sua cidade. A produção muda muito pouco perto do ótimo: 10° a mais ou a menos custam menos de 2%. Ferramentas com dados meteorológicos reais, como o PVGIS, indicam por vezes alguns graus a mais.</p>
+<p><b>Limitações:</b> não entram sombras de árvores, chaminés ou prédios vizinhos, nem janelas no telhado. A produção de referência é regional (cerca de 1450 kWh/kWp no norte, 1550 no centro e Lisboa e 1700 no Alentejo e Algarve); para o valor exato da sua morada, use o <a href="https://re.jrc.ec.europa.eu/pvg_tools/pt/" rel="noopener">PVGIS</a> na <a href="paineis-solares.html">calculadora simples</a>. Um instalador deve sempre confirmar a estrutura do telhado.</p>
+</article></div></section>
+</main>
+<div class="byline"><span class="av">EM</span><span>Cálculos revistos por Emerson Moura, engenheiro mecânico.</span></div>
+<footer class="band"><div class="wrap"><p>Estimativa informativa, não substitui o projeto de um instalador. <a href="metodologia.html">Metodologia e fontes</a> · <a href="sobre.html">Sobre</a> · <a href="privacidade.html">Privacidade</a></p></div></footer>
+
+<script src="common.js"></script>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+<script type="module">
+import * as THREE from "three";
+import { OrbitControls } from "./vendor/OrbitControls.js";
+const { $, num, n, persist, actions } = K;
+
+// ===== Cidades: latitude e produção de referência regional (kWh/kWp/ano, sul, inclinação ideal) =====
+const CITIES = [
+  ["Aveiro", 40.64, 1450], ["Beja", 38.02, 1700], ["Braga", 41.55, 1450], ["Bragança", 41.81, 1450],
+  ["Castelo Branco", 39.82, 1550], ["Coimbra", 40.21, 1550], ["Évora", 38.57, 1700], ["Faro", 37.02, 1700],
+  ["Guarda", 40.54, 1550], ["Leiria", 39.74, 1550], ["Lisboa", 38.72, 1550], ["Portalegre", 39.29, 1700],
+  ["Porto", 41.15, 1450], ["Santarém", 39.24, 1550], ["Setúbal", 38.52, 1550], ["Viana do Castelo", 41.69, 1450],
+  ["Vila Real", 41.30, 1450], ["Viseu", 40.66, 1550]];
+$("city").innerHTML = CITIES.map((c, i) => `<option value="${i}"${c[0] === "Lisboa" ? " selected" : ""}>${c[0]}</option>`).join("");
+
+const PW = 1.13, PH = 1.72, MARGIN = 0.3, GAP = 0.02, WALL = 3;
+const MES = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+const DIRS = ["Norte","Norte-nordeste","Nordeste","Este-nordeste","Este","Este-sudeste","Sudeste","Sul-sudeste","Sul","Sul-sudoeste","Sudoeste","Oeste-sudoeste","Oeste","Oeste-noroeste","Noroeste","Norte-noroeste"];
+const dirName = a => DIRS.at(Math.round(((a % 360) + 360) % 360 / 22.5) % 16);
+const rad = d => d * Math.PI / 180, deg = r => r * 180 / Math.PI;
+
+// ===== Modelo solar =====
+const KT = [0.50, 0.53, 0.58, 0.60, 0.64, 0.68, 0.71, 0.70, 0.65, 0.58, 0.52, 0.49]; // índice de claridade mensal típico em Portugal
+const MDAY = [15, 46, 75, 106, 136, 167, 197, 228, 259, 289, 320, 350];
+function sunPos(lat, n, h) {
+  const d = rad(23.45 * Math.sin(rad(360 * (284 + n) / 365))), w = rad(15 * (h - 12)), p = rad(lat);
+  const cz = Math.sin(p) * Math.sin(d) + Math.cos(p) * Math.cos(d) * Math.cos(w);
+  const z = Math.acos(Math.min(1, Math.max(-1, cz)));
+  let ca = (Math.sin(d) - cz * Math.sin(p)) / (Math.sin(z) * Math.cos(p) || 1e-9);
+  let az = deg(Math.acos(Math.min(1, Math.max(-1, ca)))); if (w > 0) az = 360 - az;
+  return { el: 90 - deg(z), az, cz };
+}
+function poa(lat, tilt, paz) {
+  const b = rad(tilt); let sum = 0;
+  for (let n = 1; n <= 365; n += 2) {
+    const m = Math.min(11, Math.floor((n - 1) / 30.5)), kt = KT.at(m);
+    for (let h = 4.25; h < 20; h += 0.5) {
+      const s = sunPos(lat, n, h); if (s.cz <= 0.01) continue;
+      const i0 = 1367 * (1 + 0.033 * Math.cos(rad(360 * n / 365))), g0 = i0 * s.cz, ghi = kt * g0;
+      const kd = kt <= 0.22 ? 1 - 0.09 * kt : kt <= 0.8 ? 0.9511 - 0.1604 * kt + 4.388 * kt ** 2 - 16.638 * kt ** 3 + 12.336 * kt ** 4 : 0.165;
+      const dhi = kd * ghi, dni = (ghi - dhi) / s.cz, sz = Math.sqrt(1 - s.cz * s.cz);
+      const ci = s.cz * Math.cos(b) + sz * Math.sin(b) * Math.cos(rad(s.az - paz));
+      const ai = dni / i0; // modelo de Hay-Davies: parte da radiação difusa vem da zona do sol
+      sum += dni * Math.max(ci, 0) + dhi * ((1 - ai) * (1 + Math.cos(b)) / 2 + ai * Math.max(ci, 0) / s.cz) + ghi * 0.2 * (1 - Math.cos(b)) / 2;
+    }
+  }
+  return sum;
+}
+const optCache = {};
+function optimum(lat) {
+  if (optCache[lat]) return optCache[lat];
+  let best = 0, bt = 0;
+  for (let t = 0; t <= 60; t += 1) { const v = poa(lat, t, 180); if (v > best) { best = v; bt = t; } }
+  return (optCache[lat] = { tilt: bt, poa: best });
+}
+
+// ===== Estado do formulário =====
+const IDS = ["city","type","L","A","B","tilt","W","stilt","az","pw","cons","mon","hr"];
+const st = persist("eck-3d-v1", IDS);
+let off = {};
+try { off = JSON.parse(localStorage.getItem("eck-3d-off") || "{}"); } catch (e) {}
+
+// ===== Cena 3D =====
+const view = $("view");
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+view.prepend(renderer.domElement); $("load").remove();
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0xcfe3f3);
+const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 500);
+camera.position.set(18, 16, 22);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.maxPolarAngle = Math.PI / 2 - 0.03; controls.minDistance = 6; controls.maxDistance = 90; controls.target.set(0, 3, 0);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8a9a7a, 0.9));
+const sun = new THREE.DirectionalLight(0xffffff, 2.2); sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -25, right: 25, top: 25, bottom: -25, near: 1, far: 120 });
+scene.add(sun, sun.target);
+const ground = new THREE.Mesh(new THREE.CircleGeometry(60, 64), new THREE.MeshLambertMaterial({ color: 0x9db38a }));
+ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+function label(text, color = "#0f2742", size = 64) {
+  const c = document.createElement("canvas"); c.width = c.height = 128; const x = c.getContext("2d");
+  x.font = `800 ${size}px Inter, sans-serif`; x.fillStyle = color; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(text, 64, 68);
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false })); s.scale.set(2.4, 2.4, 1); return s;
+}
+// Rosa dos ventos: norte = -z, este = +x
+const compass = new THREE.Group();
+[["N", 0, -21, "#c0392b"], ["S", 0, 21], ["E", 21, 0], ["O", -21, 0]].forEach(([t, x, z, c]) => { const s = label(t, c); s.position.set(x, 0.8, z); compass.add(s); });
+const ring = new THREE.Mesh(new THREE.RingGeometry(19.6, 19.9, 96), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.6 }));
+ring.rotation.x = -Math.PI / 2; ring.position.y = 0.02; compass.add(ring);
+const arrow = new THREE.Mesh(new THREE.ConeGeometry(0.6, 2, 3), new THREE.MeshBasicMaterial({ color: 0xc0392b }));
+arrow.rotation.x = -Math.PI / 2; arrow.position.set(0, 0.05, -18.4); compass.add(arrow);
+scene.add(compass);
+const sunBall = new THREE.Mesh(new THREE.SphereGeometry(0.9, 24, 16), new THREE.MeshBasicMaterial({ color: 0xffc93c }));
+scene.add(sunBall);
+const pathGroup = new THREE.Group(); scene.add(pathGroup);
+
+// Textura do painel
+const pc = document.createElement("canvas"); pc.width = 113; pc.height = 172; { const x = pc.getContext("2d");
+  x.fillStyle = "#13294b"; x.fillRect(0, 0, 113, 172); x.strokeStyle = "#5d7fb5"; x.lineWidth = 1;
+  for (let i = 1; i < 6; i++) { x.beginPath(); x.moveTo(i * 113 / 6, 0); x.lineTo(i * 113 / 6, 172); x.stroke(); }
+  for (let j = 1; j < 10; j++) { x.beginPath(); x.moveTo(0, j * 172 / 10); x.lineTo(113, j * 172 / 10); x.stroke(); }
+  x.strokeStyle = "#c9d3e0"; x.lineWidth = 4; x.strokeRect(0, 0, 113, 172); }
+const panelTex = new THREE.CanvasTexture(pc); panelTex.colorSpace = THREE.SRGBColorSpace;
+const MAT = {
+  wall: new THREE.MeshLambertMaterial({ color: 0xf3efe6, side: THREE.DoubleSide }), roof: new THREE.MeshLambertMaterial({ color: 0xb85c3c, side: THREE.DoubleSide }),
+  flat: new THREE.MeshLambertMaterial({ color: 0xb9b9b4 }), panel: new THREE.MeshLambertMaterial({ map: panelTex, side: THREE.DoubleSide }),
+  ghost: new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.35, side: THREE.DoubleSide, depthWrite: false }), frame: new THREE.MeshLambertMaterial({ color: 0x8e9aa6 })
+};
+const house = new THREE.Group(); scene.add(house);
+let faces = [], panelMeshes = [];
+
+// Cria um plano retangular com cantos em coordenadas locais (u ao longo do comprimento, v a subir no telhado)
+function quad(p0, eu, ev, wu, wv, mat) {
+  const g = new THREE.BufferGeometry(), a = p0, b = p0.clone().addScaledVector(eu, wu), c = b.clone().addScaledVector(ev, wv), d = p0.clone().addScaledVector(ev, wv);
+  g.setAttribute("position", new THREE.Float32BufferAttribute([a, b, c, a, c, d].flatMap(v => [v.x, v.y, v.z]), 3)); g.computeVertexNormals();
+  const m = new THREE.Mesh(g, mat); m.castShadow = m.receiveShadow = true; return m;
+}
+function poly(points, mat) {
+  const shape = new THREE.Shape(points.map(p => new THREE.Vector2(p[0], p[1])));
+  const m = new THREE.Mesh(new THREE.ShapeGeometry(shape), mat); m.castShadow = m.receiveShadow = true; return m;
+}
+// Dispõe painéis num retângulo (comprimento lu ao longo de eu, largura lv ao longo de ev)
+function layout(face, lu, lv) {
+  const cols = Math.max(0, Math.floor((lu - 2 * MARGIN + GAP) / (PW + GAP))), rows = Math.max(0, Math.floor((lv - 2 * MARGIN + GAP) / (PH + GAP)));
+  const u0 = (lu - (cols * (PW + GAP) - GAP)) / 2, v0 = (lv - (rows * (PH + GAP) - GAP)) / 2, slots = [];
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) slots.push([u0 + c * (PW + GAP), v0 + r * (PH + GAP)]);
+  face.slots = slots;
+}
+function addPanel(face, i, p0, eu, ev, nrm) {
+  const [u, v] = face.slots.at(i), on = !off[face.key + ":" + i];
+  const pos = p0.clone().addScaledVector(eu, u).addScaledVector(ev, v).addScaledVector(nrm, 0.06);
+  const m = quad(pos, eu, ev, PW, PH, on ? MAT.panel : MAT.ghost);
+  if (on) { m.geometry.setAttribute("uv", new THREE.Float32BufferAttribute([0, 0, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1], 2)); }
+  else { m.castShadow = false; }
+  m.userData = { face: face.key, i }; house.add(m); panelMeshes.push(m);
+}
+function build() {
+  house.clear(); panelMeshes = []; faces = [];
+  const type = Number($("type").value), L = Math.max(num("L"), 3);
+  if (type === 0) {
+    // Telhado plano com filas de suportes viradas para a frente da casa (lado A)
+    const W = Math.max(num("W"), 2), t = rad(num("stilt")), lat = CITIES.at(Number($("city").value))[1];
+    const elev = rad(Math.max(90 - lat - 23.45, 5)), pitch = PH * Math.cos(t) + PH * Math.sin(t) / Math.tan(elev);
+    const box = new THREE.Mesh(new THREE.BoxGeometry(W, WALL, L), MAT.wall); box.position.y = WALL / 2; box.castShadow = box.receiveShadow = true; house.add(box);
+    const top = new THREE.Mesh(new THREE.BoxGeometry(W + 0.2, 0.12, L + 0.2), MAT.flat); top.position.y = WALL + 0.06; top.receiveShadow = true; house.add(top);
+    const nrows = Math.max(0, Math.floor((W - 2 * MARGIN - PH * Math.cos(t)) / pitch) + 1);
+    const face = { key: "S", name: "Suportes", tilt: num("stilt"), az: azA(), slots: [] };
+    const cols = Math.max(0, Math.floor((L - 2 * MARGIN + GAP) / (PW + GAP))), z0 = -(cols * (PW + GAP) - GAP) / 2;
+    const eu = new THREE.Vector3(0, 0, 1), ev = new THREE.Vector3(-Math.cos(t), Math.sin(t), 0), nrm = new THREE.Vector3().crossVectors(eu, ev).normalize().negate();
+    if (nrm.y < 0) nrm.negate();
+    for (let r = 0; r < nrows; r++) {
+      const x = W / 2 - MARGIN - r * pitch;
+      for (let c = 0; c < cols; c++) face.slots.push([c, r, x, z0 + c * (PW + GAP)]);
+    }
+    faces.push(face);
+    face.slots.forEach((s, i) => {
+      const on = !off[face.key + ":" + i], p0 = new THREE.Vector3(s[2], WALL + 0.35, s[3]);
+      const m = quad(p0, eu, ev, PW, PH, on ? MAT.panel : MAT.ghost);
+      if (on) m.geometry.setAttribute("uv", new THREE.Float32BufferAttribute([0, 0, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1], 2)); else m.castShadow = false;
+      m.userData = { face: "S", i }; house.add(m); panelMeshes.push(m);
+      if (on) { const leg = new THREE.Mesh(new THREE.BoxGeometry(0.05, PH * Math.sin(t) + 0.3, 0.05), MAT.frame); leg.position.set(s[2] - PH * Math.cos(t), WALL + (PH * Math.sin(t) + 0.3) / 2, s[3] + PW / 2); house.add(leg); }
+    });
+  } else {
+    const t = rad(num("tilt")), A = Math.max(num("A"), 1), B = type === 2 ? Math.max(num("B"), 1) : 0;
+    const ax = A * Math.cos(t), bx = B * Math.cos(t), ah = A * Math.sin(t), bh = B * Math.sin(t);
+    // Cumeeira em x = 0; água A desce para +x, água B para −x. Paredes até ao beiral mais baixo.
+    const ridge = WALL + Math.max(ah, bh), eA = ridge - ah, eB = ridge - bh;
+    const w = ax + bx, cx = (ax - bx) / 2;
+    const box = new THREE.Mesh(new THREE.BoxGeometry(w, Math.min(eA, eB), L), MAT.wall); box.position.set(cx, Math.min(eA, eB) / 2, 0); box.castShadow = box.receiveShadow = true; house.add(box);
+    const gable = [[ax, Math.min(eA, eB)], [ax, eA], [0, ridge], [-bx, eB], [-bx, Math.min(eA, eB)]];
+    const g1 = poly(gable, MAT.wall); g1.position.z = L / 2; house.add(g1);
+    const g2 = poly(gable, MAT.wall); g2.position.z = -L / 2; g2.rotation.y = Math.PI; g2.scale.x = -1; house.add(g2);
+    const mk = (key, len, sx) => {
+      const p0 = new THREE.Vector3(sx * (key === "A" ? ax : bx), key === "A" ? eA : eB, -L / 2 - 0.25);
+      const eu = new THREE.Vector3(0, 0, 1), ev = new THREE.Vector3(-sx * Math.cos(t), Math.sin(t), 0);
+      house.add(quad(p0.clone().add(new THREE.Vector3(sx * 0.3 * Math.cos(t), -0.3 * Math.sin(t), 0)), eu, ev, L + 0.5, len + 0.3, MAT.roof));
+      const nrm = new THREE.Vector3(sx * Math.sin(t), Math.cos(t), 0);
+      const face = { key, name: "Água " + key, tilt: num("tilt"), az: key === "A" ? azA() : (azA() + 180) % 360 };
+      layout(face, L + 0.5, len); faces.push(face);
+      face.slots.forEach((_, i) => addPanel(face, i, p0, eu, ev, nrm));
+    };
+    mk("A", A, 1); if (type === 2) mk("B", B, -1);
+  }
+  house.rotation.y = rad(90 - azA());
+  calc();
+}
+const azA = () => num("az");
+
+// ===== Sol =====
+function placeSun() {
+  const lat = CITIES.at(Number($("city").value))[1], m = Number($("mon").value), h = num("hr");
+  const s = sunPos(lat, MDAY.at(m), h), up = s.el > 0;
+  const dir = new THREE.Vector3(Math.cos(rad(s.el)) * Math.sin(rad(s.az)), Math.sin(rad(s.el)), -Math.cos(rad(s.el)) * Math.cos(rad(s.az)));
+  sun.position.copy(dir).multiplyScalar(50); sun.intensity = up ? 2.2 : 0; sunBall.visible = up;
+  sunBall.position.copy(dir).multiplyScalar(30);
+  $("mv").textContent = MES.at(m); $("hv").textContent = `${Math.floor(h)}h${h % 1 ? "30" : "00"}${up ? "" : " (noite)"}`;
+  pathGroup.clear();
+  [[MDAY.at(5), 0xffb300], [MDAY.at(2), 0xffd54f], [MDAY.at(11), 0xff8f00]].forEach(([d, col]) => {
+    const pts = [];
+    for (let hh = 4; hh <= 20; hh += 0.25) { const p = sunPos(lat, d, hh); if (p.el > 0) pts.push(new THREE.Vector3(Math.cos(rad(p.el)) * Math.sin(rad(p.az)), Math.sin(rad(p.el)), -Math.cos(rad(p.el)) * Math.cos(rad(p.az))).multiplyScalar(30)); }
+    if (pts.length > 1) pathGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineDashedMaterial({ color: col, dashSize: 0.8, gapSize: 0.5 })).computeLineDistances());
+  });
+}
+
+// ===== Resultados =====
+let res = {};
+function calc() {
+  const ci = Number($("city").value), [cname, lat, ref] = CITIES.at(ci), opt = optimum(lat), pw = num("pw") / 1000;
+  $("cityinfo").textContent = `${cname}: melhor inclinação virada a sul ≈ ${opt.tilt}° (entre ${opt.tilt - 10}° e ${opt.tilt + 10}° perde-se menos de 2%). Produção de referência da região ≈ ${n(ref)} kWh por kWp por ano.`;
+  $("azv").textContent = `${dirName(azA())} (${azA()}°)`;
+  let tn = 0, tp = 0;
+  const rows = faces.map(f => {
+    const on = f.slots.filter((_, i) => !off[f.key + ":" + i]).length, factor = poa(lat, f.tilt, f.az) / opt.poa;
+    const kwp = on * pw, prod = kwp * ref * factor; tn += on; tp += prod;
+    return { f, on, kwp, prod, factor };
+  });
+  $("faces").innerHTML = rows.map(r => `<div class="face"><h3>${r.f.name}: ${dirName(r.f.az)}</h3>
+<div class="row2"><span>${r.on} de ${r.f.slots.length} painéis · ${n(r.kwp, 2)} kWp</span><span><b>${n(r.prod)} kWh/ano</b></span></div>
+<div class="row2"><span class="tip" style="margin:0">Inclinação ${n(r.f.tilt)}° · rende ${n(r.factor * 100)}% do ideal</span></div>
+<div class="btns"><button type="button" data-fill="${r.f.key}">Encher</button><button type="button" data-clear="${r.f.key}">Tirar todos</button></div></div>`).join("") || `<p class="tip">O telhado é pequeno demais para painéis de 1,72 × 1,13 m.</p>`;
+  const tk = tn * pw, cons = num("cons") * 12;
+  $("rn").textContent = n(tn); $("rk").textContent = n(tk, 2) + " kWp"; $("rp").textContent = n(tp) + " kWh";
+  $("rc").textContent = cons > 0 ? n(tp / cons * 100) + "%" : "–";
+  const best = rows.slice().sort((a, b) => b.factor - a.factor)[0];
+  $("rtxt").textContent = tn ? `Área de painéis: ${n(tn * PW * PH, 0)} m². ${rows.length > 1 && best ? `A ${best.f.name} (virada a ${dirName(best.f.az).toLowerCase()}) é a que mais produz por painel.` : ""} Para cobrir cerca de 60% do consumo bastariam ${n(Math.ceil(cons * 0.6 / (ref * (best ? best.factor : 1) * pw) || 0))} painéis bem orientados.` : "Ponha painéis no telhado para ver a produção.";
+  const yld = tk > 0 ? Math.round(tp / tk) : ref;
+  $("rlink").href = `retorno-upac.html?kwp=${(tk || 0).toFixed(2)}&reg=&yld=${yld}&cons=${cons}`;
+  res = { title: "Painéis solares no meu telhado (3D)", summary: `${n(tn)} painéis (${n(tk, 2)} kWp) em ${cname}: cerca de ${n(tp)} kWh por ano, ${cons > 0 ? n(tp / cons * 100) + "% do consumo" : ""}.`, monthly: null };
+  st.save();
+}
+
+// ===== Interação =====
+function syncType() {
+  const t = $("type").value;
+  document.querySelectorAll(".seg button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.t === t)));
+  $("lA").hidden = t === "0"; $("lB").hidden = t !== "2"; $("lT").hidden = t === "0"; $("lW").hidden = t !== "0"; $("lS").hidden = t !== "0";
+  $("lA").firstChild.textContent = t === "1" ? "Largura do telhado (m)" : "Largura da água A (m)";
+  $("roofinfo").textContent = t === "0" ? "Os suportes ficam virados para a frente da casa e afastados para não se fazerem sombra no inverno." : "A largura de cada água é medida ao longo do telhado, do beiral à cumeeira.";
+}
+document.querySelector(".seg").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; $("type").value = b.dataset.t; off = {}; saveOff(); syncType(); build(); });
+const saveOff = () => { try { localStorage.setItem("eck-3d-off", JSON.stringify(off)); } catch (e) {} };
+$("f").addEventListener("input", e => {
+  if (["mon", "hr"].includes(e.target.id)) { placeSun(); st.save(); return; }
+  if (["L", "A", "B", "W", "stilt", "tilt"].includes(e.target.id)) { off = {}; saveOff(); }
+  if (e.target.id === "city") placeSun();
+  if (["pw", "cons"].includes(e.target.id)) calc(); else build();
+});
+document.querySelector(".sunbar").addEventListener("input", () => { placeSun(); st.save(); });
+$("f").addEventListener("submit", e => e.preventDefault());
+$("faces").addEventListener("click", e => {
+  const fb = e.target.closest("[data-fill]"), cb = e.target.closest("[data-clear]"); if (!fb && !cb) return;
+  const key = (fb || cb).dataset.fill || (cb && cb.dataset.clear), f = faces.find(x => x.key === key);
+  f.slots.forEach((_, i) => { if (fb) delete off[key + ":" + i]; else off[key + ":" + i] = 1; });
+  saveOff(); build();
+});
+const ray = new THREE.Raycaster(), ptr = new THREE.Vector2(); let down = null;
+renderer.domElement.addEventListener("pointerdown", e => { down = [e.clientX, e.clientY]; });
+renderer.domElement.addEventListener("pointerup", e => {
+  if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) return;
+  const r = renderer.domElement.getBoundingClientRect();
+  ptr.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
+  ray.setFromCamera(ptr, camera);
+  const hit = ray.intersectObjects(panelMeshes)[0]; if (!hit) return;
+  const k = hit.object.userData.face + ":" + hit.object.userData.i;
+  if (off[k]) delete off[k]; else off[k] = 1; saveOff(); build();
+});
+const orbit = a => { const o = camera.position.clone().sub(controls.target); o.applyAxisAngle(new THREE.Vector3(0, 1, 0), a); camera.position.copy(controls.target).add(o); };
+const zoom = k => { const o = camera.position.clone().sub(controls.target).multiplyScalar(k); if (o.length() > 6 && o.length() < 90) camera.position.copy(controls.target).add(o); };
+$("zin").onclick = () => zoom(0.8); $("zout").onclick = () => zoom(1.25); $("rl").onclick = () => orbit(0.4); $("rr").onclick = () => orbit(-0.4);
+$("top").onclick = () => { camera.position.set(0.01, 38, 0.01); controls.target.set(0, 0, 0); };
+function resize() { const w = view.clientWidth, h = view.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+const ro = new ResizeObserver(resize); ro.observe(view); resize();
+renderer.setAnimationLoop(() => { controls.update(); renderer.render(scene, camera); });
+
+if (!$("mon").dataset.set) { /* começa no mês atual */ }
+syncType(); placeSun(); build();
+actions(st, () => res);
+</script>
+</body>
+</html>
