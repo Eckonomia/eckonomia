@@ -80,7 +80,7 @@
 <h2>Fontes</h2>
 <ul>
 <li>Preços médios diários: Direção-Geral de Energia e Geologia (DGEG), compilados em <a href="https://simula.pt/noticias/gasoleo-gasolina-precos-30-novembro-2026/">simula.pt</a>.</li>
-<li>Previsão semanal: Automóvel Club de Portugal (ACP), via <a href="https://economiafinancas.com/?p=90601">Economia e Finanças</a>.</li>
+<li>Previsão semanal e estimativa da semana atual: Automóvel Club de Portugal (ACP), via <a href="https://rr.pt/noticia/economia/2026/12/07/combustiveis-mais-caros-esta-segunda-feira/496452/">Renascença</a>.</li>
 <li>Relatórios semanais de preços: <a href="https://www.erse.pt/combustiveis-e-gpl/o-setor/">ERSE</a>.</li>
 </ul>
 </article></div></section>
@@ -97,10 +97,11 @@ const WEEKS = [
   {d: "2026-11-09", die: 2.135, gas: 1.922, gpl: 1.016},
   {d: "2026-11-16", die: 2.078, gas: 1.887, gpl: null},
   {d: "2026-11-23", die: 2.040, gas: 1.856, gpl: null},
-  {d: "2026-11-30", die: 1.986, gas: 1.823, gpl: 1.036}
+  {d: "2026-11-30", die: 1.986, gas: 1.823, gpl: 1.036},
+  {d: "2026-12-07", die: 1.994, gas: 1.858, gpl: null, est: "ACP"} // estimativa do ACP; trocar pela média DGEG quando sair
 ];
 const YEAR_AGO = {d: "2025-11-30", die: 1.630, gas: 1.716, gpl: 0.823};
-const FORECAST = {from: "2026-12-07", to: "2026-12-13", die: 1.994, gas: 1.858, src: "ACP"};
+const FORECAST = null; // previsão do ACP para 14 a 20 de dezembro sai na sexta-feira, 11 de dezembro
 // =====================================================
 const {$, num, eur, n} = K;
 const MES = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
@@ -110,11 +111,11 @@ const last = WEEKS.at(-1), prev = WEEKS.at(-2);
 const lastOf = k => [...WEEKS].reverse().find(w => w[k] != null);
 const prevOf = k => { const ws = WEEKS.filter(w => w[k] != null); return ws.at(-2); };
 const chg = (a, b) => { if (a == null || b == null) return ""; const c = (a - b) * 100; const cls = c < 0 ? "dn" : c > 0 ? "up" : ""; return `<b class="${cls}">${c < 0 ? "▼" : c > 0 ? "▲" : "="} ${n(Math.abs(c), 1)} cênt.</b>`; };
-$("when").textContent = `Semana de ${dia(last.d)} de ${last.d.slice(0, 4)}`;
+$("when").textContent = `Semana de ${dia(last.d)} de ${last.d.slice(0, 4)}${last.est ? ` · estimativa do ${last.est} até a DGEG publicar a média oficial` : ""}`;
 const FUELS = [["die", "Gasóleo simples"], ["gas", "Gasolina 95 simples"], ["gpl", "GPL Auto"]];
 $("fuels").innerHTML = FUELS.map(([k, name]) => {
   const w = lastOf(k), pw = prevOf(k);
-  return `<div class="fuel"><h3>${name}</h3><div class="p">${p3(w[k])} <small>€/l</small></div><div class="chg">${chg(w[k], pw && pw[k])} face a ${dia(pw.d)}</div><div class="chg">Há um ano: ${p3(YEAR_AGO[k])} €/l</div></div>`;
+  return `<div class="fuel"><h3>${name}</h3><div class="p">${p3(w[k])} <small>€/l${w.est ? " (estimativa)" : ""}</small></div><div class="chg">${chg(w[k], pw && pw[k])} face a ${dia(pw.d)}</div><div class="chg">Há um ano: ${p3(YEAR_AGO[k])} €/l</div></div>`;
 }).join("");
 const yo = k => ((last[k] / YEAR_AGO[k] - 1) * 100);
 $("yoy").textContent = `Face a há um ano, o gasóleo está ${n(yo("die"), 1)}% mais caro e a gasolina 95 ${n(yo("gas"), 1)}% mais cara.`;

@@ -7,7 +7,7 @@ window.K = (() => {
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
   // Preços de referência dos combustíveis (€/l): atualizar todas as semanas, junto com combustiveis.html.
-  const REF = { gas: 1.82, die: 1.99, semana: "30 de novembro de 2026" };
+  const REF = { gas: 1.86, die: 1.99, semana: "7 de dezembro de 2026" };
 
   // ===== Fatura de eletricidade (Portugal continental, BTN) =====
   // Tarifas transitórias ERSE, 4.º trimestre de 2026, sem IVA.
