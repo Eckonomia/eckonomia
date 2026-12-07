@@ -128,6 +128,7 @@ input[type=range]{padding:0;border:0;min-height:32px;accent-color:#f5a623}
 <div class="g">
 <label>Número de baterias<input id="nb" type="number" inputmode="numeric" min="0" max="10" step="1" value="0"></label>
 <label>Capacidade de cada uma (kWh)<input id="bcap" type="number" inputmode="decimal" min="1" max="30" step="0.5" value="5"></label>
+<label class="full">Preço da bateria instalada (€ por kWh)<input id="bpr" type="number" inputmode="decimal" min="0" step="25" value="600"></label>
 <label class="full">Onde as quer pôr<select id="bloc"><option value="0">Garagem ou arrumos</option><option value="1">Parede exterior, com abrigo</option><option value="2">Dentro de casa (corredor, lavandaria)</option></select></label>
 </div>
 <p class="tip" id="binfo"></p>
@@ -165,6 +166,7 @@ input[type=range]{padding:0;border:0;min-height:32px;accent-color:#f5a623}
 <p><b>Tamanho recomendado:</b> comparámos, para consumos de 2000 a 8000 kWh por ano, o ganho a 25 anos de cada número de painéis (1500 € por kWp, luz a subir 2% ao ano, excedente a 0,05 €/kWh, perda de 0,5% por ano nos painéis, taxa de desconto de 3% a 5%). O melhor resultado fica sempre perto de produzir o mesmo que a casa consome num ano (entre 0,7 e 1,4 vezes), cobrindo cerca de 41% a 46% do consumo e pagando-se em 7 a 9 anos.</p>
 <p><b>Consumo a partir da fatura:</b> uma fatura de inverno mostra mais consumo do que a média do ano, e uma de verão menos. Para passar a fatura a consumo anual, dividimos pelo peso desse mês no perfil doméstico da E-REDES (por exemplo, em janeiro uma casa gasta por dia cerca de 28% acima da média do ano). O PDF ou a fotografia da fatura são lidos no seu próprio dispositivo (as fotografias com reconhecimento de texto Tesseract) e não é enviado para lado nenhum; confirme sempre os valores encontrados.</p>
 <p><b>Baterias:</b> repetimos a simulação de 15 em 15 minutos com a bateria a guardar a energia que sobra e a devolvê-la quando a casa precisa (90% de rendimento, 90% da capacidade utilizável, potência até metade da capacidade por hora). Como o perfil da E-REDES é a média de muitas casas, a cobertura com bateria é um valor máximo: picos de consumo e dias seguidos de chuva numa casa real fazem-na baixar.</p>
+<p><b>Recomendação de painéis e baterias:</b> a ferramenta experimenta cada número de painéis (começando pelas águas que mais produzem) com 0 a 4 baterias e escolhe a combinação com mais ganho em 25 anos, em valor atual: luz a 0,1711 €/kWh mais IVA a subir 2% por ano, excedente a 0,05 €/kWh, painéis a 1500 € por kWp a perder 0,5% por ano, taxa de desconto de 4% e uma troca de bateria ao fim de 12 anos. Como a simulação com bateria é otimista, a bateria só é recomendada quando o ganho extra passa 20% do seu preço. Tudo continua editável.</p>
 <p><b>Melhor inclinação:</b> é a inclinação que, virada a sul, recebe mais radiação ao longo do ano na sua cidade. A produção muda muito pouco perto do ótimo: 10° a mais ou a menos custam menos de 2%. Ferramentas com dados meteorológicos reais, como o PVGIS, indicam por vezes alguns graus a mais.</p>
 <p><b>Limitações:</b> não entram sombras de árvores, chaminés ou prédios vizinhos, nem janelas no telhado. A produção de referência é regional (cerca de 1450 kWh/kWp no norte, 1550 no centro e Lisboa e 1700 no Alentejo e Algarve); para o valor exato da sua morada, use o <a href="https://re.jrc.ec.europa.eu/pvg_tools/en/" rel="noopener">PVGIS</a> na <a href="paineis-solares.html">calculadora simples</a>. Os perfis da E-REDES representam a média das casas portuguesas: quem está em casa durante o dia, ou tem carro elétrico carregado ao sol, aproveita mais. Um instalador deve sempre confirmar a estrutura do telhado.</p>
 <p><b>Fontes:</b> <a href="https://e-redes.pt/en/consumption-and-loss-profiles" rel="noopener">E-REDES, perfis de consumo e injeção 2026</a>; posição do sol e radiação por modelos de engenharia solar (Erbs, Hay-Davies).</p>
@@ -251,7 +253,7 @@ function optimum(lat) {
 }
 
 // ===== Estado do formulário =====
-const IDS = ["city","type","L","A","B","tilt","W","stilt","az","pw","cons","mon","hr","mode","fk","fd","fm","nb","bcap","bloc"];
+const IDS = ["city","type","L","A","B","tilt","W","stilt","az","pw","cons","mon","hr","mode","fk","fd","fm","nb","bcap","bloc","bpr"];
 const st = persist("eck-3d-v1", IDS);
 let off = {}, needRec = true;
 try { const sv = localStorage.getItem("eck-3d-off"); if (sv !== null) { off = JSON.parse(sv); needRec = false; } } catch (e) {}
@@ -410,15 +412,42 @@ function annual() {
   if ($("mode").value === "1") { const d = Math.max(num("fd"), 1); return num("fk") / d * 365 / SEAS.at(Number($("fm").value)); }
   return num("cons") * 12;
 }
+// Plano com mais ganho a 25 anos: experimenta cada número de painéis (pelas águas que mais produzem) e 0 a 4 baterias.
+// Valor atual com luz a 0,1711 €/kWh + IVA a subir 2%/ano, excedente a 0,05 €/kWh, painéis a 1500 €/kWp a perder 0,5%/ano,
+// taxa de desconto de 4%/ano e troca da bateria ao fim de 12 anos (a 60% do preço atual). A bateria só entra se o ganho extra passar 20% do seu preço.
+function bestPlan() {
+  const [, lat, ref] = CITIES.at(Number($("city").value)), opt = optimum(lat), pw = num("pw") / 1000, cons = annual();
+  if (!(cons > 0)) return { k: 0, b: 0 };
+  const pers = []; faces.forEach(f => { const per = pw * ref * poa(lat, f.tilt, f.az) / opt.poa; f.slots.forEach(() => pers.push(per)); });
+  pers.sort((a, b) => b - a);
+  const pr = 0.1711 * 1.23 + 0.00123, fe = 0.05, ck = 1500, bc = num("bpr"), cap1 = num("bcap"), disc = 0.04;
+  let pvf = 0, pvs = 0; for (let y = 0; y < 25; y++) { pvf += 1.02 ** y * 0.995 ** y / (1 + disc) ** (y + 1); pvs += 0.995 ** y / (1 + disc) ** (y + 1); }
+  let best = { v: 0, k: 0, b: 0 }, prod = 0;
+  for (let k = 1; k <= pers.length; k++) {
+    prod += pers.at(k - 1);
+    for (let nbt = 0; nbt <= 4; nbt++) {
+      const use = nbt * cap1 * USABLE, c0 = cover(prod / cons), c = coverBat(prod / cons, use / (cons / 365));
+      const used = Math.min(c0 * cons + (c - c0) * cons / 0.9, prod), sur = Math.max(prod - used, 0);
+      const cost = k * pw * ck + (nbt ? nbt * cap1 * bc * (1 + 0.6 / (1 + disc) ** 12) : 0);
+      // A simulação com bateria é otimista (perfil médio de muitas casas): só conta como melhor se o ganho extra
+      // passar 20% do preço das baterias.
+      const v = c * cons * pr * pvf + sur * fe * pvs - cost - (nbt ? 0.2 * nbt * cap1 * bc : 0);
+      if (v > best.v) best = { v, k, b: nbt };
+    }
+  }
+  return best;
+}
 function recommend(dry, want) {
-  const [, lat, ref] = CITIES.at(Number($("city").value)), opt = optimum(lat), pw = num("pw") / 1000, goal = annual() * REC_RATIO;
+  const [, lat, ref] = CITIES.at(Number($("city").value)), opt = optimum(lat), pw = num("pw") / 1000;
+  const plan = want == null ? bestPlan() : null; if (plan) want = plan.k;
+  if (plan && !dry) $("nb").value = plan.b;
   const order = faces.map(f => ({ f, per: pw * ref * poa(lat, f.tilt, f.az) / opt.poa })).sort((a, b) => b.per - a.per);
   let prod = 0, count = 0; const next = {};
   order.forEach(({ f, per }) => f.slots.forEach((_, i) => {
-    if (per > 0 && (want == null ? prod + per / 2 < goal : count < want)) { prod += per; count++; } else next[f.key + ":" + i] = 1;
+    if (per > 0 && count < want) { prod += per; count++; } else next[f.key + ":" + i] = 1;
   }));
   if (!dry) { off = next; saveOff(); }
-  return count;
+  return plan ? { k: count, b: plan.b } : { k: count, b: num("nb") };
 }
 
 // ===== Resultados =====
@@ -448,9 +477,9 @@ function calc() {
   $("binfo").textContent = cap > 0 ? `${n(num("nb"))} × ${n(num("bcap"), 1)} kWh = ${n(cap, 1)} kWh (cerca de ${n(use, 1)} kWh úteis, ${n(bdays * 100)}% do que a casa gasta num dia). Com estes painéis pode cobrir até ${n(cv * 100)}% do consumo, contra ${n(cv0 * 100)}% sem bateria. Este valor é um máximo: o perfil da E-REDES é a média de muitas casas, e numa casa real os picos de consumo e os dias seguidos de chuva fazem-no baixar. Cada bateria doméstica de 5 kWh ocupa em geral cerca de 60 × 50 × 20 cm e pesa 40 a 60 kg (varia muito com a marca). ${["Na garagem ou arrumos é o sítio mais comum: fresco, seco e longe dos quartos.", "Na parede exterior precisa de um modelo próprio para exterior (proteção IP65) e de ficar à sombra e abrigada da chuva.", "Dentro de casa, escolha um local ventilado e afastado dos quartos; muitos fabricantes não o recomendam em espaços de dormir."].at(loc)} Com bateria, os painéis a mais passam a valer a pena: experimente aumentar o número de painéis.` : "Sem bateria. Uma bateria guarda a energia que sobra durante o dia para a usar à noite.";
   const best = rows.slice().sort((a, b) => b.factor - a.factor)[0];
   $("rtxt").textContent = tn ? `Área de painéis: ${n(tn * PW * PH, 0)} m². ${rows.length > 1 && best ? `A ${best.f.name} (virada a ${dirName(best.f.az).toLowerCase()}) é a que mais produz por painel.` : ""} ${cons > 0 ? `${n(Math.min(selfk / tp, 1) * 100)}% da produção é gasta em casa${cap > 0 ? " (na hora ou através da bateria)" : " na hora"}; o resto (${n(sur)} kWh) vai para a rede, paga a cerca de 0,05 €/kWh.${cap > 0 ? "" : " Sem bateria, nem com o telhado cheio se passa de metade do consumo, porque a casa gasta mais ao fim do dia e à noite."}` : ""}` : "Ponha painéis no telhado para ver a produção.";
-  const recN = recommend(true);
-  $("rec").textContent = cons > 0 && cap > 0 ? `Sem bateria, o tamanho recomendado seria ${n(recN)} painéis. Com bateria, compare em «Ver em quantos anos se paga» se o investimento compensa.` : cons > 0 ? `Tamanho recomendado: ${n(recN)} painéis, para produzir cerca do mesmo que a casa gasta num ano. É o que dá mais ganho em 25 anos sem bateria.` : "";
-  $("usrec").hidden = !(cons > 0) || recN === tn;
+  const rp = recommend(true), recN = rp.k, recB = rp.b;
+  $("rec").textContent = cons > 0 ? `Recomendado para o seu consumo: ${n(recN)} painéis de ${n(num("pw"))} W${recB ? ` e ${n(recB)} ${recB > 1 ? "baterias" : "bateria"} de ${n(num("bcap"), 1)} kWh` : ", sem bateria"}. É a combinação com mais ganho em 25 anos${recB ? "" : `; com baterias a ${n(num("bpr"))} €/kWh ainda não compensa com segurança`}.` : "";
+  $("usrec").hidden = !(cons > 0) || (recN === tn && recB === Math.round(num("nb")));
   const yld = tk > 0 ? Math.round(tp / tk) : ref;
   $("rlink").href = `retorno-upac.html?kwp=${(tk || 0).toFixed(2)}&reg=&yld=${yld}&cons=${Math.round(cons)}${cap > 0 ? `&bk=${use.toFixed(1)}` : ""}${tp > 0 && cons > 0 ? `&sc=${Math.max(5, Math.round(cv0 * cons / tp * 100))}` : ""}`;
   res = { title: "Painéis solares no meu telhado (3D)", summary: `${n(tn)} painéis (${n(tk, 2)} kWp) em ${cname}: cerca de ${n(tp)} kWh por ano, ${cons > 0 ? "cobre " + n(cv * 100) + "% do consumo" : ""}${cap > 0 ? `, com ${n(cap, 1)} kWh de bateria` : ""}.`, monthly: null };
@@ -523,10 +552,10 @@ async function readBill(file) {
       $("cands").innerHTML = found.kwh.length > 1 ? `<span class="tip" style="width:100%;margin:0">Valores em kWh encontrados; toque no consumo deste período se não for ${n(found.best)}:</span>` + found.kwh.map(v => `<button type="button" data-k="${v}">${n(v)} kWh</button>`).join("") : "";
       msg.textContent = `Encontrámos ${n(found.best)} kWh${found.days ? ` em ${found.days} dias` : ""}${found.kva ? `, potência ${found.kva} kVA` : ""}. Confirme os valores em baixo.`;
     } else msg.textContent = "Não encontrámos o consumo nesta fatura. Se for uma fotografia, tente com boa luz, a direito e só com a parte dos consumos. Também pode escrever os valores em baixo: estão na secção de consumos da fatura.";
-    st.save(); calc();
+    st.save(); if (found.kwh.length) autofill(); else calc();
   } catch (err) { msg.textContent = "Não foi possível ler este ficheiro. Escreva os valores da fatura em baixo."; }
 }
-$("cands").addEventListener("click", e => { const b = e.target.closest("[data-k]"); if (b) { $("fk").value = b.dataset.k; calc(); } });
+$("cands").addEventListener("click", e => { const b = e.target.closest("[data-k]"); if (b) { $("fk").value = b.dataset.k; recommend(false); build(); } });
 // Leitura de fotografias (OCR) no próprio dispositivo, com Tesseract e o modelo de português
 let ocrLib = null;
 async function ocr(img, msg) {
@@ -554,6 +583,7 @@ function parseBill(t) {
   return { kwh: kwh.slice(0, 8), best, days, month, kva: kv ? kv[1] : "" };
 }
 $("usrec").onclick = () => { recommend(false); build(); };
+function autofill() { recommend(false); build(); const n0 = num("nb"); $("pdfmsg").textContent += ` Preenchemos ${num("np")} painéis${n0 ? ` e ${n0} ${n0 > 1 ? "baterias" : "bateria"}` : ""} para este consumo; pode alterar tudo.`; }
 $("zin").onclick = () => zoom(0.8); $("zout").onclick = () => zoom(1.25); $("rl").onclick = () => orbit(0.4); $("rr").onclick = () => orbit(-0.4);
 $("top").onclick = () => { camera.position.set(0.01, 38, 0.01); controls.target.set(0, 0, 0); };
 function resize() { const w = view.clientWidth, h = view.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
