@@ -6,6 +6,9 @@ window.K = (() => {
   const n = (v, d = 0) => v.toLocaleString("pt-PT", { minimumFractionDigits: d, maximumFractionDigits: d });
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
+  // Preços de referência dos combustíveis (€/l): atualizar todas as semanas, junto com combustiveis.html.
+  const REF = { gas: 1.82, die: 1.99, semana: "30 de novembro de 2026" };
+
   // ===== Fatura de eletricidade (Portugal continental, BTN) =====
   // Tarifas transitórias ERSE, 4.º trimestre de 2026, sem IVA.
   const TAR = {
@@ -74,7 +77,7 @@ window.K = (() => {
       }
     });
   }
-  return { $, num, eur, n, esc, bars, persist, copy, actions, TAR, bill, extraCost };
+  return { $, num, eur, n, esc, bars, persist, copy, actions, TAR, REF, bill, extraCost };
 })();
 // Rótulos das tabelas empilhadas no telemóvel
 (() => { const f = () => { for (const c of document.querySelectorAll('.stack td:not([data-l])')) { let i = 0, p = c; while (p = p.previousElementSibling) i += p.colSpan; c.dataset.l = c.closest('table').rows[0].cells[i]?.textContent || ''; } }; if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', f); else f(); })();

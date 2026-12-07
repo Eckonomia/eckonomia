@@ -78,11 +78,35 @@
 </div>
 </div>
 <div class="side">
-<div class="save"><div class="k">EXEMPLO REAL</div><div class="v">65 €/mês</div><p>Poupança de um carro elétrico familiar face ao gasóleo, a 1000 km por mês, carregando sobretudo em casa, com os preços desta semana. <a href="carro-eletrico.html">Faça a sua conta →</a></p></div>
+<div class="save" aria-live="polite">
+<div class="k">QUANTO POUPAVA COM UM ELÉTRICO?</div>
+<label for="mk" style="color:var(--ink);font-size:15px;margin-top:10px">Quilómetros por mês: <b id="mkv">1000 km</b></label>
+<input id="mk" type="range" min="200" max="3000" step="100" value="1000" style="padding:0;border:0;min-height:36px;accent-color:#1a8a5a">
+<div class="v" id="mv">–</div>
+<p id="my" style="font-weight:600"></p>
+<p style="margin-top:6px">Elétrico familiar a carregar sobretudo em casa, face ao gasóleo, com os preços da semana de <span id="msem"></span>. <a href="carro-eletrico.html" id="mlink">Ver a conta completa →</a></p>
+</div>
 <div class="byline"><span class="av">EM</span><span>Cálculos revistos por Emerson Moura, engenheiro mecânico.</span></div>
 </div>
 </div></section>
 </main>
 <footer class="band"><div class="wrap"><p><b>Eckonomia</b> · Informação independente para decisões mais económicas. Estimativas informativas, não substituem um orçamento profissional.</p><p><a href="sobre.html">Sobre</a> · <a href="metodologia.html">Metodologia e fontes</a> · <a href="privacidade.html">Privacidade</a></p></div></footer>
+<script src="common.js"></script>
+<script>
+{
+const {$, eur, n, extraCost, TAR, REF} = K;
+function mini() {
+  const km = Number($("mk").value), kwh = km * 17 / 100 * 1.1;
+  const ev = extraCost(250, kwh * 0.9, {price: TAR.simples, kva: 6.9}) + kwh * 0.1 * 0.45;
+  const best = Math.min(km * 5.5 / 100 * REF.die, km * 6.5 / 100 * REF.gas), s = best - ev;
+  $("mkv").textContent = n(km) + " km";
+  $("mv").textContent = eur(s, 0) + "/mês";
+  $("my").textContent = `Cerca de ${eur(s * 12, 0)} por ano.`;
+  $("mlink").href = "carro-eletrico.html?km=" + km;
+}
+$("msem").textContent = REF.semana;
+$("mk").addEventListener("input", mini); mini();
+}
+</script>
 </body>
 </html>
