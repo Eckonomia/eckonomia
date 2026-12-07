@@ -50,7 +50,11 @@ input[type=range]{padding:0;border:0;min-height:32px;accent-color:#f5a623}
 #usrec{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.4);font-size:14px}
 [hidden]{display:none!important}
 .drop{display:block;border:2px dashed var(--line);border-radius:12px;padding:12px;margin-bottom:8px;cursor:pointer}
-.drop input{display:block;margin-top:8px;border:0;padding:0;min-height:auto}
+.upb{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 4px}
+.upb .btn{flex:1 1 140px;display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;border-radius:10px;background:var(--navy);color:#fff;font-weight:600;font-size:15px;cursor:pointer;position:relative}
+@media(max-width:480px){.upb .btn{flex-basis:100%}}
+.upb .btn{white-space:nowrap}
+.upb input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
 #cands{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}#cands button{min-height:34px;font-size:13px;color:var(--ink);border-color:var(--line);padding:4px 10px}
 .tip{font-size:13px;color:var(--mut);margin:6px 0 0}
 </style>
@@ -97,7 +101,9 @@ input[type=range]{padding:0;border:0;min-height:32px;accent-color:#f5a623}
 <input id="mode" type="hidden" value="0">
 <div id="m0"><label>Consumo médio da casa (kWh/mês)<input id="cons" type="number" inputmode="decimal" min="0" step="10" value="300"></label></div>
 <div id="m1" hidden>
-<label class="drop" id="drop">Carregar a fatura: PDF ou fotografia (opcional)<input id="pdf" type="file" accept="application/pdf,image/*"><span class="tip" style="display:block">A fatura é lida só no seu dispositivo: nada é enviado para a internet.</span></label>
+<div class="drop" id="drop"><b>Ler a fatura automaticamente (opcional)</b>
+<div class="upb"><label class="btn">📷 Tirar fotografia<input id="cam" type="file" accept="image/*" capture="environment"></label><label class="btn">📄 Escolher ficheiro<input id="pdf" type="file" accept="application/pdf,image/*"></label></div>
+<span class="tip" style="display:block">PDF ou fotografia. A fatura é lida só no seu dispositivo: nada é enviado para a internet.</span></div>
 <p class="tip" id="pdfmsg" role="status"></p>
 <div id="cands"></div>
 <div class="g">
@@ -465,7 +471,7 @@ $("f").addEventListener("input", e => {
   if (["mon", "hr"].includes(e.target.id)) { placeSun(); st.save(); return; }
   if (["L", "A", "B", "W", "stilt", "tilt"].includes(e.target.id)) needRec = true;
   if (e.target.id === "city") placeSun();
-  if (["pw", "cons", "fk", "fd", "fm", "mode"].includes(e.target.id)) calc(); else if (e.target.id === "np" || e.target.id === "pdf") return; else build();
+  if (["pw", "cons", "fk", "fd", "fm", "mode"].includes(e.target.id)) calc(); else if (e.target.id === "np" || e.target.id === "pdf" || e.target.id === "cam") return; else build();
 });
 document.querySelector(".sunbar").addEventListener("input", () => { placeSun(); st.save(); });
 $("f").addEventListener("submit", e => e.preventDefault());
@@ -495,7 +501,7 @@ function syncMode() {
 }
 $("cmode").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; $("mode").value = b.dataset.m; syncMode(); calc(); });
 $("np").addEventListener("change", () => { recommend(false, Math.max(0, Math.round(num("np")))); build(); });
-$("pdf").addEventListener("change", e => { const f = e.target.files[0]; if (f) readBill(f); });
+["pdf", "cam"].forEach(id => $(id).addEventListener("change", e => { const f = e.target.files[0]; if (f) readBill(f); e.target.value = ""; }));
 async function readBill(file) {
   const msg = $("pdfmsg"); msg.textContent = "A ler a fatura…"; $("cands").innerHTML = "";
   try {
