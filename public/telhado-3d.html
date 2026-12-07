@@ -49,6 +49,9 @@ input[type=range]{padding:0;border:0;min-height:32px;accent-color:#f5a623}
 .res a{color:var(--y)}
 #usrec{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.4);font-size:14px}
 [hidden]{display:none!important}
+.drop{display:block;border:2px dashed var(--line);border-radius:12px;padding:12px;margin-bottom:8px;cursor:pointer}
+.drop input{display:block;margin-top:8px;border:0;padding:0;min-height:auto}
+#cands{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}#cands button{min-height:34px;font-size:13px;color:var(--ink);border-color:var(--line);padding:4px 10px}
 .tip{font-size:13px;color:var(--mut);margin:6px 0 0}
 </style>
 </head>
@@ -67,7 +70,7 @@ input[type=range]{padding:0;border:0;min-height:32px;accent-color:#f5a623}
 </div>
 
 <div class="step"><h2><span>2</span>O telhado</h2>
-<div class="seg" role="group" aria-label="Tipo de telhado">
+<div class="seg" id="rtype" role="group" aria-label="Tipo de telhado">
 <button type="button" data-t="2">Duas águas</button><button type="button" data-t="1">Uma água</button><button type="button" data-t="0">Plano com suporte</button>
 </div>
 <input id="type" type="hidden" value="2">
@@ -87,13 +90,41 @@ input[type=range]{padding:0;border:0;min-height:32px;accent-color:#f5a623}
 <p class="tip">Sul (180°) é a melhor direção em Portugal. Este e oeste perdem cerca de 15%; norte perde bastante mais.</p>
 </div>
 
-<div class="step"><h2><span>4</span>Os painéis</h2>
+<div class="step"><h2><span>4</span>O seu consumo</h2>
+<div class="seg" id="cmode" role="group" aria-label="Como indicar o consumo">
+<button type="button" data-m="0">Média por mês</button><button type="button" data-m="1">Da minha fatura</button>
+</div>
+<input id="mode" type="hidden" value="0">
+<div id="m0"><label>Consumo médio da casa (kWh/mês)<input id="cons" type="number" inputmode="decimal" min="0" step="10" value="300"></label></div>
+<div id="m1" hidden>
+<label class="drop" id="drop">Carregar a fatura em PDF (opcional)<input id="pdf" type="file" accept="application/pdf"><span class="tip" style="display:block">A fatura é lida só no seu dispositivo: nada é enviado para a internet.</span></label>
+<p class="tip" id="pdfmsg" role="status"></p>
+<div id="cands"></div>
+<div class="g">
+<label>Consumo na fatura (kWh)<input id="fk" type="number" inputmode="decimal" min="0" step="1" value="250"></label>
+<label>Dias faturados<input id="fd" type="number" inputmode="decimal" min="1" max="400" step="1" value="30"></label>
+<label class="full">Mês da fatura<select id="fm"><option value="0">janeiro</option><option value="1">fevereiro</option><option value="2">março</option><option value="3">abril</option><option value="4">maio</option><option value="5">junho</option><option value="6">julho</option><option value="7">agosto</option><option value="8">setembro</option><option value="9">outubro</option><option value="10">novembro</option><option value="11" selected>dezembro</option></select></label>
+</div>
+<p class="tip" id="finfo"></p>
+</div>
+</div>
+
+<div class="step"><h2><span>5</span>Os painéis</h2>
 <div class="g">
 <label>Potência de cada painel (W)<input id="pw" type="number" inputmode="decimal" min="100" max="800" step="5" value="450"></label>
-<label>Consumo da casa (kWh/mês)<input id="cons" type="number" inputmode="decimal" min="0" step="10" value="300"></label>
+<label>Quantos painéis quer pôr<input id="np" type="number" inputmode="numeric" min="0" step="1" value=""></label>
 </div>
 <p class="tip">Toque num painel no desenho para o tirar ou voltar a pôr. Painel padrão de 1,72 × 1,13 m.</p>
 <div class="faces" id="faces"></div>
+</div>
+
+<div class="step"><h2><span>6</span>Baterias (opcional)</h2>
+<div class="g">
+<label>Número de baterias<input id="nb" type="number" inputmode="numeric" min="0" max="10" step="1" value="0"></label>
+<label>Capacidade de cada uma (kWh)<input id="bcap" type="number" inputmode="decimal" min="1" max="30" step="0.5" value="5"></label>
+<label class="full">Onde as quer pôr<select id="bloc"><option value="0">Garagem ou arrumos</option><option value="1">Parede exterior, com abrigo</option><option value="2">Dentro de casa (corredor, lavandaria)</option></select></label>
+</div>
+<p class="tip" id="binfo"></p>
 </div>
 </form>
 
@@ -126,6 +157,8 @@ input[type=range]{padding:0;border:0;min-height:32px;accent-color:#f5a623}
 <div class="formula">Produção da água = kWp da água × produção de referência da região × (radiação na água ÷ radiação ideal)</div>
 <p><b>Quanto da energia gasta em casa:</b> usamos os perfis oficiais da E-REDES para 2026, de 15 em 15 minutos ao longo do ano: o perfil doméstico (BTN C) para o consumo e o perfil de microprodução solar (MP) para os painéis. Em cada quarto de hora, a casa usa a energia dos painéis até ao que está a consumir; o resto vai para a rede. Uma casa típica gasta mais ao fim do dia (pico às 20h–21h), quando já não há sol, por isso, sem bateria, os painéis cobrem no máximo cerca de 45% a 50% do consumo, por maiores que sejam.</p>
 <p><b>Tamanho recomendado:</b> comparámos, para consumos de 2000 a 8000 kWh por ano, o ganho a 25 anos de cada número de painéis (1500 € por kWp, luz a subir 2% ao ano, excedente a 0,05 €/kWh, perda de 0,5% por ano nos painéis, taxa de desconto de 3% a 5%). O melhor resultado fica sempre perto de produzir o mesmo que a casa consome num ano (entre 0,7 e 1,4 vezes), cobrindo cerca de 41% a 46% do consumo e pagando-se em 7 a 9 anos.</p>
+<p><b>Consumo a partir da fatura:</b> uma fatura de inverno mostra mais consumo do que a média do ano, e uma de verão menos. Para passar a fatura a consumo anual, dividimos pelo peso desse mês no perfil doméstico da E-REDES (por exemplo, em janeiro uma casa gasta por dia cerca de 28% acima da média do ano). O PDF da fatura é lido no seu próprio dispositivo e não é enviado para lado nenhum; confirme sempre os valores encontrados.</p>
+<p><b>Baterias:</b> repetimos a simulação de 15 em 15 minutos com a bateria a guardar a energia que sobra e a devolvê-la quando a casa precisa (90% de rendimento, 90% da capacidade utilizável, potência até metade da capacidade por hora). Como o perfil da E-REDES é a média de muitas casas, a cobertura com bateria é um valor máximo: picos de consumo e dias seguidos de chuva numa casa real fazem-na baixar.</p>
 <p><b>Melhor inclinação:</b> é a inclinação que, virada a sul, recebe mais radiação ao longo do ano na sua cidade. A produção muda muito pouco perto do ótimo: 10° a mais ou a menos custam menos de 2%. Ferramentas com dados meteorológicos reais, como o PVGIS, indicam por vezes alguns graus a mais.</p>
 <p><b>Limitações:</b> não entram sombras de árvores, chaminés ou prédios vizinhos, nem janelas no telhado. A produção de referência é regional (cerca de 1450 kWh/kWp no norte, 1550 no centro e Lisboa e 1700 no Alentejo e Algarve); para o valor exato da sua morada, use o <a href="https://re.jrc.ec.europa.eu/pvg_tools/en/" rel="noopener">PVGIS</a> na <a href="paineis-solares.html">calculadora simples</a>. Os perfis da E-REDES representam a média das casas portuguesas: quem está em casa durante o dia, ou tem carro elétrico carregado ao sol, aproveita mais. Um instalador deve sempre confirmar a estrutura do telhado.</p>
 <p><b>Fontes:</b> <a href="https://e-redes.pt/en/consumption-and-loss-profiles" rel="noopener">E-REDES, perfis de consumo e injeção 2026</a>; posição do sol e radiação por modelos de engenharia solar (Erbs, Hay-Davies).</p>
@@ -161,6 +194,19 @@ const rad = d => d * Math.PI / 180, deg = r => r * 180 / Math.PI;
 // calculada de 15 em 15 minutos com o perfil doméstico BTN C e o perfil solar MP da E-REDES para 2026.
 const COV = [0,.100,.200,.291,.343,.376,.398,.413,.423,.431,.438,.443,.448,.452,.456,.459,.462,.464,.467,.469,.471,.473,.475,.476,.478,.480,.481,.482,.483,.485,.486,.487,.488,.489,.490,.491,.492,.492,.493,.494,.495];
 function cover(r) { if (r <= 0) return 0; const x = Math.min(r, 4) * 10, i = Math.min(Math.floor(x), 39); return COV.at(i) + (COV.at(i + 1) - COV.at(i)) * (x - i); }
+// Com baterias: mesma simulação de 15 em 15 minutos, bateria com 90% de rendimento e potência até 0,5C.
+// Linhas: capacidade útil em dias de consumo (BB); colunas: produção ÷ consumo de 0 a 3 (passo 0,2).
+const BB = [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.8, 1.0, 1.25, 1.5], BT = [[0.0,0.2,0.343,0.398,0.423,0.438,0.448,0.456,0.462,0.467,0.471,0.475,0.478,0.481,0.483,0.486],[0.0,0.2,0.391,0.473,0.513,0.533,0.543,0.551,0.557,0.562,0.566,0.57,0.573,0.576,0.578,0.581],[0.0,0.2,0.394,0.53,0.588,0.621,0.638,0.646,0.652,0.657,0.661,0.665,0.668,0.671,0.673,0.676],[0.0,0.2,0.394,0.572,0.65,0.696,0.725,0.74,0.747,0.752,0.756,0.76,0.763,0.766,0.768,0.771],[0.0,0.2,0.394,0.58,0.703,0.763,0.801,0.826,0.839,0.844,0.848,0.851,0.853,0.855,0.857,0.859],[0.0,0.2,0.394,0.58,0.729,0.799,0.844,0.874,0.894,0.906,0.908,0.91,0.911,0.913,0.914,0.915],[0.0,0.2,0.394,0.58,0.729,0.802,0.853,0.89,0.917,0.935,0.946,0.948,0.949,0.95,0.951,0.952],[0.0,0.2,0.394,0.58,0.73,0.802,0.855,0.895,0.927,0.951,0.971,0.984,0.993,0.994,0.994,0.995],[0.0,0.2,0.394,0.58,0.73,0.803,0.855,0.896,0.927,0.952,0.971,0.986,0.996,0.999,0.999,0.999],[0.0,0.2,0.394,0.58,0.731,0.803,0.856,0.896,0.928,0.953,0.972,0.987,0.997,0.999,0.999,0.999],[0.0,0.2,0.394,0.58,0.732,0.804,0.857,0.897,0.929,0.953,0.973,0.987,0.998,0.999,0.999,0.999]];
+function coverBat(r, b) {
+  if (b <= 0) return cover(r);
+  const lerp1 = row => { const x = Math.min(Math.max(r, 0), 3) / 0.2, i = Math.min(Math.floor(x), 14); return row.at(i) + (row.at(i + 1) - row.at(i)) * (x - i); };
+  b = Math.min(b, 1.5); let j = 0; while (j < BB.length - 2 && BB.at(j + 1) < b) j++;
+  const t = (b - BB.at(j)) / (BB.at(j + 1) - BB.at(j)), base = lerp1(BT.at(j)), top = lerp1(BT.at(j + 1));
+  return Math.max(base + (top - base) * t, cover(r));
+}
+// Consumo diário de cada mês face à média do ano (perfil BTN C da E-REDES): serve para passar uma fatura a consumo anual.
+const SEAS = [1.278, 1.17, 1.058, 0.927, 0.862, 0.876, 0.929, 0.944, 0.881, 0.877, 1.0, 1.204];
+const USABLE = 0.9;
 const REC_RATIO = 1; // produzir cerca do mesmo que se consome por ano: o tamanho com mais ganho a 25 anos (ver metodologia)
 
 // ===== Modelo solar =====
@@ -199,7 +245,7 @@ function optimum(lat) {
 }
 
 // ===== Estado do formulário =====
-const IDS = ["city","type","L","A","B","tilt","W","stilt","az","pw","cons","mon","hr"];
+const IDS = ["city","type","L","A","B","tilt","W","stilt","az","pw","cons","mon","hr","mode","fk","fd","fm","nb","bcap","bloc"];
 const st = persist("eck-3d-v1", IDS);
 let off = {}, needRec = true;
 try { const sv = localStorage.getItem("eck-3d-off"); if (sv !== null) { off = JSON.parse(sv); needRec = false; } } catch (e) {}
@@ -325,6 +371,12 @@ function build() {
     };
     mk("A", A, 1); if (type === 2) mk("B", B, -1);
   }
+  const nbat = Math.min(Math.max(Math.round(num("nb")), 0), 10), bh = 0.5 * Math.min(Math.max(num("bcap") / 5, 0.6), 3);
+  const bmat = new THREE.MeshLambertMaterial({ color: Number($("bloc").value) === 1 ? 0x5b6b7a : 0xe8edf2 });
+  for (let i = 0; i < nbat; i++) {
+    const bx = new THREE.Mesh(new THREE.BoxGeometry(0.6, bh, 0.2), bmat); bx.castShadow = true;
+    bx.position.set(-0.8 * (nbat - 1) / 2 + i * 0.8, 0.4 + bh / 2, L / 2 + 0.11); house.add(bx);
+  }
   house.rotation.y = rad(90 - azA());
   if (needRec) { needRec = false; recommend(false); return build(); }
   calc();
@@ -348,12 +400,16 @@ function placeSun() {
 }
 
 // ===== Tamanho recomendado: encher primeiro as águas que mais produzem por painel, até produção ≈ consumo =====
-function recommend(dry) {
-  const [, lat, ref] = CITIES.at(Number($("city").value)), opt = optimum(lat), pw = num("pw") / 1000, goal = num("cons") * 12 * REC_RATIO;
+function annual() {
+  if ($("mode").value === "1") { const d = Math.max(num("fd"), 1); return num("fk") / d * 365 / SEAS.at(Number($("fm").value)); }
+  return num("cons") * 12;
+}
+function recommend(dry, want) {
+  const [, lat, ref] = CITIES.at(Number($("city").value)), opt = optimum(lat), pw = num("pw") / 1000, goal = annual() * REC_RATIO;
   const order = faces.map(f => ({ f, per: pw * ref * poa(lat, f.tilt, f.az) / opt.poa })).sort((a, b) => b.per - a.per);
   let prod = 0, count = 0; const next = {};
   order.forEach(({ f, per }) => f.slots.forEach((_, i) => {
-    if (per > 0 && prod + per / 2 < goal) { prod += per; count++; } else next[f.key + ":" + i] = 1;
+    if (per > 0 && (want == null ? prod + per / 2 < goal : count < want)) { prod += per; count++; } else next[f.key + ":" + i] = 1;
   }));
   if (!dry) { off = next; saveOff(); }
   return count;
@@ -375,36 +431,41 @@ function calc() {
 <div class="row2"><span>${r.on} de ${r.f.slots.length} painéis · ${n(r.kwp, 2)} kWp</span><span><b>${n(r.prod)} kWh/ano</b></span></div>
 <div class="row2"><span class="tip" style="margin:0">Inclinação ${n(r.f.tilt)}° · rende ${n(r.factor * 100)}% do ideal</span></div>
 <div class="btns"><button type="button" data-fill="${r.f.key}">Encher</button><button type="button" data-clear="${r.f.key}">Tirar todos</button></div></div>`).join("") || `<p class="tip">O telhado é pequeno demais para painéis de 1,72 × 1,13 m.</p>`;
-  const tk = tn * pw, cons = num("cons") * 12;
+  const tk = tn * pw, cons = annual();
+  if (document.activeElement !== $("np")) $("np").value = tn;
+  const cap = num("nb") * num("bcap"), use = cap * USABLE, bdays = cons > 0 ? use / (cons / 365) : 0;
+  $("finfo").textContent = $("mode").value === "1" ? `≈ ${n(cons)} kWh por ano (${n(cons / 12)} por mês). Corrigimos a época do ano com o perfil doméstico da E-REDES: no inverno gasta-se mais do que a média.` : "";
   $("rn").textContent = n(tn); $("rk").textContent = n(tk, 2) + " kWp"; $("rp").textContent = n(tp) + " kWh";
-  const cv = cons > 0 ? cover(tp / cons) : 0, selfk = cv * cons, sur = Math.max(tp - selfk, 0);
-  $("rc").textContent = cons > 0 ? n(cv * 100) + "%" : "–";
+  const cv0 = cons > 0 ? cover(tp / cons) : 0, cv = cons > 0 ? coverBat(tp / cons, bdays) : 0, pvUsed = Math.min(cv0 * cons + (cv - cv0) * cons / 0.9, tp), selfk = pvUsed, sur = Math.max(tp - pvUsed, 0);
+  $("rc").textContent = cons > 0 ? (cap > 0 ? "até " : "") + n(cv * 100) + "%" : "–";
+  const loc = Number($("bloc").value);
+  $("binfo").textContent = cap > 0 ? `${n(num("nb"))} × ${n(num("bcap"), 1)} kWh = ${n(cap, 1)} kWh (cerca de ${n(use, 1)} kWh úteis, ${n(bdays * 100)}% do que a casa gasta num dia). Com estes painéis pode cobrir até ${n(cv * 100)}% do consumo, contra ${n(cv0 * 100)}% sem bateria. Este valor é um máximo: o perfil da E-REDES é a média de muitas casas, e numa casa real os picos de consumo e os dias seguidos de chuva fazem-no baixar. Cada bateria doméstica de 5 kWh ocupa em geral cerca de 60 × 50 × 20 cm e pesa 40 a 60 kg (varia muito com a marca). ${["Na garagem ou arrumos é o sítio mais comum: fresco, seco e longe dos quartos.", "Na parede exterior precisa de um modelo próprio para exterior (proteção IP65) e de ficar à sombra e abrigada da chuva.", "Dentro de casa, escolha um local ventilado e afastado dos quartos; muitos fabricantes não o recomendam em espaços de dormir."].at(loc)} Com bateria, os painéis a mais passam a valer a pena: experimente aumentar o número de painéis.` : "Sem bateria. Uma bateria guarda a energia que sobra durante o dia para a usar à noite.";
   const best = rows.slice().sort((a, b) => b.factor - a.factor)[0];
-  $("rtxt").textContent = tn ? `Área de painéis: ${n(tn * PW * PH, 0)} m². ${rows.length > 1 && best ? `A ${best.f.name} (virada a ${dirName(best.f.az).toLowerCase()}) é a que mais produz por painel.` : ""} ${cons > 0 ? `${n(selfk / tp * 100)}% da produção é gasta em casa na hora; o resto (${n(sur)} kWh) vai para a rede, paga a cerca de 0,05 €/kWh. Sem bateria, nem com o telhado cheio se passa de metade do consumo, porque a casa gasta mais ao fim do dia e à noite.` : ""}` : "Ponha painéis no telhado para ver a produção.";
+  $("rtxt").textContent = tn ? `Área de painéis: ${n(tn * PW * PH, 0)} m². ${rows.length > 1 && best ? `A ${best.f.name} (virada a ${dirName(best.f.az).toLowerCase()}) é a que mais produz por painel.` : ""} ${cons > 0 ? `${n(Math.min(selfk / tp, 1) * 100)}% da produção é gasta em casa${cap > 0 ? " (na hora ou através da bateria)" : " na hora"}; o resto (${n(sur)} kWh) vai para a rede, paga a cerca de 0,05 €/kWh.${cap > 0 ? "" : " Sem bateria, nem com o telhado cheio se passa de metade do consumo, porque a casa gasta mais ao fim do dia e à noite."}` : ""}` : "Ponha painéis no telhado para ver a produção.";
   const recN = recommend(true);
-  $("rec").textContent = cons > 0 ? `Tamanho recomendado: ${n(recN)} painéis, para produzir cerca do mesmo que a casa gasta num ano. É o que dá mais ganho em 25 anos sem bateria.` : "";
+  $("rec").textContent = cons > 0 && cap > 0 ? `Sem bateria, o tamanho recomendado seria ${n(recN)} painéis. Com bateria, compare em «Ver em quantos anos se paga» se o investimento compensa.` : cons > 0 ? `Tamanho recomendado: ${n(recN)} painéis, para produzir cerca do mesmo que a casa gasta num ano. É o que dá mais ganho em 25 anos sem bateria.` : "";
   $("usrec").hidden = !(cons > 0) || recN === tn;
   const yld = tk > 0 ? Math.round(tp / tk) : ref;
-  $("rlink").href = `retorno-upac.html?kwp=${(tk || 0).toFixed(2)}&reg=&yld=${yld}&cons=${cons}${tp > 0 && cons > 0 ? `&sc=${Math.max(5, Math.round(selfk / tp * 100))}` : ""}`;
-  res = { title: "Painéis solares no meu telhado (3D)", summary: `${n(tn)} painéis (${n(tk, 2)} kWp) em ${cname}: cerca de ${n(tp)} kWh por ano, ${cons > 0 ? n(tp / cons * 100) + "% do consumo" : ""}.`, monthly: null };
+  $("rlink").href = `retorno-upac.html?kwp=${(tk || 0).toFixed(2)}&reg=&yld=${yld}&cons=${Math.round(cons)}${cap > 0 ? `&bk=${use.toFixed(1)}` : ""}${tp > 0 && cons > 0 ? `&sc=${Math.max(5, Math.round(cv0 * cons / tp * 100))}` : ""}`;
+  res = { title: "Painéis solares no meu telhado (3D)", summary: `${n(tn)} painéis (${n(tk, 2)} kWp) em ${cname}: cerca de ${n(tp)} kWh por ano, ${cons > 0 ? "cobre " + n(cv * 100) + "% do consumo" : ""}${cap > 0 ? `, com ${n(cap, 1)} kWh de bateria` : ""}.`, monthly: null };
   st.save();
 }
 
 // ===== Interação =====
 function syncType() {
   const t = $("type").value;
-  document.querySelectorAll(".seg button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.t === t)));
+  document.querySelectorAll("#rtype button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.t === t)));
   $("lA").hidden = t === "0"; $("lB").hidden = t !== "2"; $("lT").hidden = t === "0"; $("lW").hidden = t !== "0"; $("lS").hidden = t !== "0";
   $("lA").firstChild.textContent = t === "1" ? "Largura do telhado (m)" : "Largura da água A (m)";
   $("roofinfo").textContent = t === "0" ? "Os suportes ficam virados para a frente da casa e afastados para não se fazerem sombra no inverno." : "A largura de cada água é medida ao longo do telhado, do beiral à cumeeira.";
 }
-document.querySelector(".seg").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; $("type").value = b.dataset.t; needRec = true; syncType(); build(); });
+$("rtype").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; $("type").value = b.dataset.t; needRec = true; syncType(); build(); });
 const saveOff = () => { try { localStorage.setItem("eck-3d-off", JSON.stringify(off)); } catch (e) {} };
 $("f").addEventListener("input", e => {
   if (["mon", "hr"].includes(e.target.id)) { placeSun(); st.save(); return; }
   if (["L", "A", "B", "W", "stilt", "tilt"].includes(e.target.id)) needRec = true;
   if (e.target.id === "city") placeSun();
-  if (["pw", "cons"].includes(e.target.id)) calc(); else build();
+  if (["pw", "cons", "fk", "fd", "fm", "mode"].includes(e.target.id)) calc(); else if (e.target.id === "np" || e.target.id === "pdf") return; else build();
 });
 document.querySelector(".sunbar").addEventListener("input", () => { placeSun(); st.save(); });
 $("f").addEventListener("submit", e => e.preventDefault());
@@ -427,6 +488,51 @@ renderer.domElement.addEventListener("pointerup", e => {
 });
 const orbit = a => { const o = camera.position.clone().sub(controls.target); o.applyAxisAngle(new THREE.Vector3(0, 1, 0), a); camera.position.copy(controls.target).add(o); };
 const zoom = k => { const o = camera.position.clone().sub(controls.target).multiplyScalar(k); if (o.length() > 6 && o.length() < 90) camera.position.copy(controls.target).add(o); };
+function syncMode() {
+  const m = $("mode").value;
+  document.querySelectorAll("#cmode button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.m === m)));
+  $("m0").hidden = m !== "0"; $("m1").hidden = m !== "1";
+}
+$("cmode").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; $("mode").value = b.dataset.m; syncMode(); calc(); });
+$("np").addEventListener("change", () => { recommend(false, Math.max(0, Math.round(num("np")))); build(); });
+$("pdf").addEventListener("change", e => { const f = e.target.files[0]; if (f) readBill(f); });
+async function readBill(file) {
+  const msg = $("pdfmsg"); msg.textContent = "A ler a fatura…"; $("cands").innerHTML = "";
+  try {
+    const pdfjs = await import("./vendor/pdfjs/pdf.min.mjs");
+    pdfjs.GlobalWorkerOptions.workerSrc = "./vendor/pdfjs/pdf.worker.min.mjs";
+    const doc = await pdfjs.getDocument({ data: await file.arrayBuffer() }).promise; let text = "";
+    for (let p = 1; p <= Math.min(doc.numPages, 6); p++) { const c = await (await doc.getPage(p)).getTextContent(); text += " " + c.items.map(i => i.str).join(" "); }
+    text = text.replace(/\s+/g, " ");
+    const found = parseBill(text);
+    if (found.days) { $("fd").value = found.days; }
+    if (found.month != null) $("fm").value = found.month;
+    if (found.kwh.length) {
+      $("fk").value = found.best;
+      $("cands").innerHTML = found.kwh.length > 1 ? `<span class="tip" style="width:100%;margin:0">Valores em kWh encontrados; toque no consumo deste período se não for ${n(found.best)}:</span>` + found.kwh.map(v => `<button type="button" data-k="${v}">${n(v)} kWh</button>`).join("") : "";
+      msg.textContent = `Encontrámos ${n(found.best)} kWh${found.days ? ` em ${found.days} dias` : ""}${found.kva ? `, potência ${found.kva} kVA` : ""}. Confirme os valores em baixo.`;
+    } else msg.textContent = "Não encontrámos o consumo nesta fatura (pode ser uma imagem digitalizada). Escreva os valores em baixo: estão na secção de consumos da fatura.";
+    st.save(); calc();
+  } catch (err) { msg.textContent = "Não foi possível ler este PDF. Escreva os valores da fatura em baixo."; }
+}
+$("cands").addEventListener("click", e => { const b = e.target.closest("[data-k]"); if (b) { $("fk").value = b.dataset.k; calc(); } });
+function parseBill(t) {
+  const num2 = s => Number(s.replace(/\.(?=\d{3}\b)/g, "").replace(",", "."));
+  const kwh = [], seen = new Set(), weighted = []; let prevEnd = 0;
+  for (const m of t.matchAll(/(\d{1,3}(?:[.\s]\d{3})*(?:,\d+)?|\d+(?:[.,]\d+)?)\s?kWh(?!\s?\/)/gi)) {
+    const v = Math.round(num2(m[1].replace(/\s/g, ""))); if (!(v > 0 && v < 20000)) continue;
+    const ctx = t.slice(Math.max(prevEnd, m.index - 45), m.index).toLowerCase(); prevEnd = m.index + m[0].length;
+    let w = 0; if (/consumo|energia ativa|faturad/.test(ctx)) w += 2; if (/total/.test(ctx)) w += 2; if (/anual|média|media|ano/.test(ctx)) w -= 3; if (/vazio|ponta|cheia/.test(ctx)) w -= 1;
+    weighted.push([v, w]); if (!seen.has(v)) { seen.add(v); kwh.push(v); }
+  }
+  weighted.sort((a, b) => b[1] - a[1] || b[0] - a[0]);
+  const best = weighted.length ? weighted[0][0] : 0;
+  const dates = [...t.matchAll(/(\d{2})[\/.-](\d{2})[\/.-](\d{4})/g)].map(m => new Date(+m[3], +m[2] - 1, +m[1])).filter(d => !isNaN(d));
+  let days = 0, month = null;
+  for (let i = 0; i + 1 < dates.length; i++) { const d = Math.round((dates[i + 1] - dates[i]) / 864e5) + 1; if (d >= 20 && d <= 70) { days = d; const mid = new Date((+dates[i] + +dates[i + 1]) / 2); month = mid.getMonth(); break; } }
+  const kv = t.match(/(\d{1,2}(?:,\d{1,2})?)\s?kVA/i);
+  return { kwh: kwh.slice(0, 8), best, days, month, kva: kv ? kv[1] : "" };
+}
 $("usrec").onclick = () => { recommend(false); build(); };
 $("zin").onclick = () => zoom(0.8); $("zout").onclick = () => zoom(1.25); $("rl").onclick = () => orbit(0.4); $("rr").onclick = () => orbit(-0.4);
 $("top").onclick = () => { camera.position.set(0.01, 38, 0.01); controls.target.set(0, 0, 0); };
@@ -435,7 +541,7 @@ const ro = new ResizeObserver(resize); ro.observe(view); resize();
 renderer.setAnimationLoop(() => { controls.update(); renderer.render(scene, camera); });
 
 if (!$("mon").dataset.set) { /* começa no mês atual */ }
-syncType(); placeSun(); build();
+syncType(); syncMode(); placeSun(); build();
 actions(st, () => res);
 </script>
 </body>
