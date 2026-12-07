@@ -8,6 +8,12 @@
 <meta name="description" content="Compensa mudar para a tarifa bi-horária? Veja a partir de que percentagem de consumo no vazio a bi-horária fica mais barata do que a simples.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="canonical" href="https://eckonomia.pt/tarifa-bi-horaria.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Eckonomia"><meta property="og:locale" content="pt_PT">
+<meta property="og:title" content="Tarifa simples ou bi-horária"><meta property="og:description" content="Compensa mudar para a tarifa bi-horária? Veja a partir de que percentagem de consumo no vazio a bi-horária fica mais barata do que a simples.">
+<meta property="og:url" content="https://eckonomia.pt/tarifa-bi-horaria.html"><meta property="og:image" content="https://eckonomia.pt/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Posso mudar e voltar atrás?", "acceptedAnswer": {"@type": "Answer", "text": "Sim. As novas regras da ERSE deixam mudar de opção horária sem ficar preso 12 meses."}}, {"@type": "Question", "name": "Como subo a parte no vazio?", "acceptedAnswer": {"@type": "Answer", "text": "Programe a máquina de lavar, a máquina da loiça e o termoacumulador para depois das 22h. Carregar o carro elétrico à noite é o que mais pesa."}}]}</script>
 <link rel="stylesheet" href="style.css">
 <style>
 .gauge{position:relative;height:30px;background:linear-gradient(90deg,#3a2a12 0,#3a2a12 var(--be),#10301f var(--be),#10301f 100%);border-radius:6px;margin:22px 0 30px}
@@ -18,7 +24,7 @@
 </style>
 </head>
 <body>
-<nav class="top"><div class="wrap"><a class="logo" href="index.html">Eck<b>o</b>nomia</a><a href="combustiveis.html">Combustíveis</a><a href="carro-eletrico.html">Carro elétrico</a><a href="paineis-solares.html">Painéis solares</a><a href="retorno-upac.html">Retorno UPAC</a><a href="consumo-aparelhos.html">Aparelhos</a><a href="tarifa-bi-horaria.html">Bi-horária</a></div></nav>
+<nav class="top"><div class="wrap"><a class="logo" href="index.html">Eck<b>o</b>nomia</a><a href="combustiveis.html">Combustíveis</a><a href="carro-eletrico.html">Carro elétrico</a><a href="paineis-solares.html">Painéis solares</a><a href="retorno-upac.html">Retorno UPAC</a><a href="consumo-aparelhos.html">Aparelhos</a><a href="tarifa-bi-horaria.html">Bi-horária</a><a href="minha-poupanca.html">A minha poupança</a></div></nav>
 <header class="band"><div class="wrap">
 <h1>Tarifa simples ou bi-horária: qual compensa?</h1>
 <p class="lede">Tudo depende da parte do consumo que cai nas horas de vazio. Indique a sua e veja qual fica mais barata e por quanto.</p>
@@ -30,11 +36,12 @@
 <label>Consumo mensal (kWh)<input id="kwh" type="number" inputmode="decimal" min="0" step="10" value="300"></label>
 <label>Parte no vazio (%)<input id="fv" type="number" inputmode="decimal" min="0" max="100" step="1" value="30"></label>
 </div><p class="note">Sem carro elétrico nem máquinas programadas, uma casa típica gasta 20 a 30% no vazio. Com o carro a carregar à noite, pode passar dos 50%. Se tiver contador inteligente, o valor exato aparece na área de cliente da E-Redes.</p></fieldset>
-<fieldset><legend>Preços com IVA (€/kWh)</legend><div class="g">
-<label class="full">Simples<input id="ps" type="number" inputmode="decimal" min="0" step="0.001" value="0.210"></label>
-<label>Bi-horária, fora de vazio<input id="pf" type="number" inputmode="decimal" min="0" step="0.001" value="0.252"></label>
-<label>Bi-horária, vazio<input id="pv" type="number" inputmode="decimal" min="0" step="0.001" value="0.141"></label>
-</div><p class="note">Valores iniciais: tarifas transitórias da ERSE (4.º trimestre de 2026) com IVA a 23%. No mercado livre, use os preços do seu contrato.</p></fieldset>
+<details class="adv"><summary>Preços e contrato (opções avançadas)</summary><div class="g">
+<label class="full">Simples, sem IVA (€/kWh)<input id="ps" type="number" inputmode="decimal" min="0" step="0.0001" value="0.1711"></label>
+<label>Fora de vazio, sem IVA<input id="pf" type="number" inputmode="decimal" min="0" step="0.0001" value="0.2045"></label>
+<label>Vazio, sem IVA<input id="pv" type="number" inputmode="decimal" min="0" step="0.0001" value="0.1143"></label>
+<label>Potência contratada<select id="kva"><option>3.45</option><option>4.6</option><option>5.75</option><option selected>6.9</option><option>10.35</option><option>13.8</option></select></label>
+</div><p class="note">Valores iniciais: tarifas transitórias da ERSE (4.º trimestre de 2026), sem IVA. O IVA e as taxas são calculados como na fatura. No mercado livre, use os preços do seu contrato.</p></details>
 </form>
 <aside class="out" aria-live="polite">
 <p class="cap" id="lead">Com a bi-horária poupa por mês</p>
@@ -42,17 +49,17 @@
 <p class="verdict" id="verd"></p>
 <div class="gauge" id="gauge"><span class="l">simples ganha</span><span class="r">bi-horária ganha</span><i class="be"></i><i class="me" title="O seu consumo"></i><span class="t" id="bet"></span></div>
 <div class="bars" id="bars"></div>
-<div class="row"><button type="button" class="pri" id="copy">Copiar resultado</button><button type="button" id="reset">Repor valores</button></div>
+<div id="acts"></div>
 <p class="sub" id="cmsg" role="status"></p>
 </aside>
 </div></section>
 <section class="band" style="padding-top:0"><div class="wrap"><article>
 <h2>Como calculamos</h2>
-<div class="formula">Simples = consumo × preço simples</div>
-<div class="formula">Bi-horária = consumo × (parte no vazio × preço vazio + parte fora de vazio × preço fora de vazio)</div>
+<div class="formula">Energia simples = consumo × preço simples</div>
+<div class="formula">Energia bi-horária = consumo × (parte no vazio × preço vazio + parte fora de vazio × preço fora de vazio)</div>
 <p>As duas ficam iguais num ponto de equilíbrio. Acima dele, a bi-horária é mais barata:</p>
 <div class="formula">Equilíbrio (%) = (fora de vazio − simples) ÷ (fora de vazio − vazio)</div>
-<p>Com os preços regulados atuais, o equilíbrio fica perto de 38%. Comparamos só a energia: o preço da potência contratada é muito parecido nas duas opções.</p>
+<p>Com os preços regulados atuais, o equilíbrio fica perto de 37%. As faturas comparadas já incluem potência contratada, taxas e IVA (6% nos primeiros 200 kWh do mês, repartidos entre vazio e fora de vazio na proporção do consumo, e 23% no resto). Na tarifa regulada, a potência custa o mesmo nas duas opções, por isso não muda o ponto de equilíbrio.</p>
 <h2>Horários de vazio</h2>
 <p>No ciclo diário, o vazio vai das 22h00 às 08h00, todos os dias. Atenção: a ERSE aprovou novos períodos horários. Para quem tem bi-horária, o início do vazio passa das 22h00 para as 22h30, com a mudança a acontecer entre 1 de julho e 31 de dezembro de 2027.</p>
 <h2>Perguntas frequentes</h2>
@@ -65,27 +72,26 @@
 <script src="common.js"></script>
 <script>
 {
-const {$, num, eur, n, bars, persist, copy} = K;
-const IDS = ["kwh","fv","ps","pf","pv"];
-const st = persist("eck-bi-v1", IDS);
-let last = "";
+const {$, num, eur, n, bars, persist, actions, bill} = K;
+const IDS = ["kwh","fv","ps","pf","pv","kva"];
+const st = persist("eck-bi-v2", IDS);
+let res = {};
 function calc() {
-  const k = num("kwh"), f = Math.min(Math.max(num("fv"), 0), 100) / 100, ps = num("ps"), pf = num("pf"), pv = num("pv");
-  const simp = k * ps, bi = k * (f * pv + (1 - f) * pf), s = simp - bi;
+  const k = num("kwh"), f = Math.min(Math.max(num("fv"), 0), 100) / 100, ps = num("ps"), pf = num("pf"), pv = num("pv"), kva = Number($("kva").value);
+  const simp = bill({kwh: k, price: ps, kva}).total, bi = bill({kwh: k, price: f * pv + (1 - f) * pf, kva}).total, s = simp - bi;
   const be = pf > pv ? (pf - ps) / (pf - pv) : 1, beC = Math.min(Math.max(be, 0), 1);
   $("lead").textContent = s >= 0 ? "Com a bi-horária poupa por mês" : "Com a bi-horária pagaria a mais por mês";
   $("save").textContent = eur(Math.abs(s));
   $("verd").textContent = `A bi-horária compensa a partir de ${n(be * 100)}% do consumo no vazio. O seu: ${n(f * 100)}%. Por ano: ${s >= 0 ? "poupa" : "perde"} ${eur(Math.abs(s * 12), 0)}.`;
   const g = $("gauge"); g.style.setProperty("--be", (beC * 100).toFixed(1) + "%"); g.style.setProperty("--me", (f * 100).toFixed(1) + "%");
   $("bet").textContent = `equilíbrio ${n(be * 100)}%`;
-  bars($("bars"), [{n: "Simples", v: simp, col: "var(--sun)"}, {n: "Bi-horária", v: bi, col: "var(--ev)"}], v => eur(v) + "/mês");
-  last = `${n(k)} kWh/mês, ${n(f * 100)}% no vazio: simples ${eur(simp)}, bi-horária ${eur(bi)}. Equilíbrio em ${n(be * 100)}%.`;
+  bars($("bars"), [{n: "Fatura com simples", v: simp, col: "var(--sun)"}, {n: "Fatura com bi-horária", v: bi, col: "var(--ev)"}], v => eur(v) + "/mês");
+  res = {title: "Simples ou bi-horária", summary: `Com ${n(k)} kWh/mês e ${n(f * 100)}% no vazio, a bi-horária ${s >= 0 ? "poupa" : "custa mais"} ${eur(Math.abs(s))}/mês (equilíbrio em ${n(be * 100)}%).`, monthly: s > 0 ? s : null};
   st.save();
 }
 $("f").addEventListener("input", calc);
 $("f").addEventListener("submit", e => e.preventDefault());
-$("reset").addEventListener("click", () => { st.reset(); calc(); $("cmsg").textContent = "Valores de referência repostos."; });
-$("copy").addEventListener("click", () => copy(last, $("cmsg")));
+actions(st, () => res);
 calc();
 }
 </script>

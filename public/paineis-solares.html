@@ -8,6 +8,12 @@
 <meta name="description" content="Calcule quantos painéis solares precisa em Portugal a partir do seu consumo, da região e da orientação do telhado. Potência, área e custo estimado.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="canonical" href="https://eckonomia.pt/paineis-solares.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Eckonomia"><meta property="og:locale" content="pt_PT">
+<meta property="og:title" content="Quantos painéis solares preciso"><meta property="og:description" content="Calcule quantos painéis solares precisa em Portugal a partir do seu consumo, da região e da orientação do telhado. Potência, área e custo estimado.">
+<meta property="og:url" content="https://eckonomia.pt/paineis-solares.html"><meta property="og:image" content="https://eckonomia.pt/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Os números servem para pedir orçamento?", "acceptedAnswer": {"@type": "Answer", "text": "Servem para saber a ordem de grandeza e comparar orçamentos. O instalador deve visitar o telhado e medir sombras, inclinação e o quadro elétrico."}}, {"@type": "Question", "name": "Preciso de licença?", "acceptedAnswer": {"@type": "Answer", "text": "Instalações pequenas de autoconsumo têm regras simplificadas, mas há registo obrigatório. O instalador costuma tratar disso."}}, {"@type": "Question", "name": "E se tiver carro elétrico?", "acceptedAnswer": {"@type": "Answer", "text": "Some ao consumo mensal os kWh do carro. Pode calculá-los na calculadora do carro elétrico."}}]}</script>
 <link rel="stylesheet" href="style.css">
 <style>
 .panels{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 4px}
@@ -15,7 +21,7 @@
 </style>
 </head>
 <body>
-<nav class="top"><div class="wrap"><a class="logo" href="index.html">Eck<b>o</b>nomia</a><a href="combustiveis.html">Combustíveis</a><a href="carro-eletrico.html">Carro elétrico</a><a href="paineis-solares.html">Painéis solares</a><a href="retorno-upac.html">Retorno UPAC</a><a href="consumo-aparelhos.html">Aparelhos</a><a href="tarifa-bi-horaria.html">Bi-horária</a></div></nav>
+<nav class="top"><div class="wrap"><a class="logo" href="index.html">Eck<b>o</b>nomia</a><a href="combustiveis.html">Combustíveis</a><a href="carro-eletrico.html">Carro elétrico</a><a href="paineis-solares.html">Painéis solares</a><a href="retorno-upac.html">Retorno UPAC</a><a href="consumo-aparelhos.html">Aparelhos</a><a href="tarifa-bi-horaria.html">Bi-horária</a><a href="minha-poupanca.html">A minha poupança</a></div></nav>
 <header class="band"><div class="wrap">
 <h1>Quantos painéis solares preciso?</h1>
 <p class="lede">Com o seu consumo, a região e a orientação do telhado, calculamos a potência a instalar, o número de painéis, a área ocupada e um custo de referência.</p>
@@ -25,14 +31,15 @@
 <form id="f" autocomplete="off">
 <fieldset><legend>A sua casa</legend><div class="g">
 <label class="full">Consumo mensal médio (kWh)<input id="kwh" type="number" inputmode="decimal" min="0" step="10" value="300"></label>
-<label class="full">Região<select id="reg"><option value="1450">Norte e litoral norte (≈ 1450 kWh/kWp por ano)</option><option value="1550" selected>Centro e Lisboa (≈ 1550 kWh/kWp por ano)</option><option value="1700">Alentejo e Algarve (≈ 1700 kWh/kWp por ano)</option></select></label>
+<label class="full">Região<select id="reg"><option value="1450">Norte e litoral norte (≈ 1450 kWh/kWp por ano)</option><option value="1550" selected>Centro e Lisboa (≈ 1550 kWh/kWp por ano)</option><option value="1700">Alentejo e Algarve (≈ 1700 kWh/kWp por ano)</option><option value="">Valor exato da minha morada (PVGIS)</option></select></label>
+<label class="full" id="yldl" hidden>Produção por kWp da sua morada (kWh/ano)<input id="yld" type="number" inputmode="decimal" min="500" step="10" value="1550"></label>
 <label class="full">Orientação do telhado<select id="ori"><option value="1">Sul</option><option value="0.95">Sudeste ou sudoeste</option><option value="0.85">Este ou oeste</option></select></label>
 <label class="full">Parte do consumo a cobrir com solar (%)<input id="cov" type="number" inputmode="decimal" min="10" max="100" step="5" value="60"></label>
 </div><p class="note">O consumo em kWh aparece na fatura da luz. Faça a média de vários meses: o inverno costuma gastar mais.</p></fieldset>
-<fieldset><legend><i style="background:var(--sun)"></i>Equipamento</legend><div class="g">
+<details class="adv"><summary>Opções avançadas</summary><fieldset><legend><i style="background:var(--sun)"></i>Equipamento</legend><div class="g">
 <label>Potência de cada painel (W)<input id="pw" type="number" inputmode="decimal" min="100" step="5" value="450"></label>
 <label>Custo instalado (€/kWp)<input id="ck" type="number" inputmode="decimal" min="0" step="50" value="1500"></label>
-</div></fieldset>
+</div></fieldset></details>
 </form>
 <aside class="out" aria-live="polite">
 <p class="cap">Painéis necessários</p>
@@ -40,7 +47,7 @@
 <p class="verdict" id="verd"></p>
 <div class="panels" id="pan" aria-hidden="true"></div>
 <div class="kpis" style="margin-top:16px"><div>Produção por ano<b id="prod">–</b></div><div>Área no telhado<b id="area">–</b></div><div>Custo de referência<b id="cost">–</b></div></div>
-<div class="row"><button type="button" class="pri" id="copy">Copiar resultado</button><button type="button" id="reset">Repor valores</button></div>
+<div id="acts"></div>
 <p class="sub" id="cmsg" role="status"></p>
 <p class="sub">Próximo passo: veja em quantos anos se paga na <a href="retorno-upac.html" style="color:var(--y)">calculadora de retorno</a>.</p>
 </aside>
@@ -50,6 +57,7 @@
 <p>Primeiro, a energia que quer produzir por ano. Depois, quantos kWp são precisos para a produzir na sua região.</p>
 <div class="formula">Potência (kWp) = consumo anual × parte a cobrir ÷ (produção por kWp da região × fator de orientação)</div>
 <div class="formula">Nº de painéis = potência × 1000 ÷ potência de um painel, arredondado para cima</div>
+<p>Se escolher <b>valor exato da minha morada</b>, introduza a produção anual de 1 kWp que o <a href="https://re.jrc.ec.europa.eu/pvg_tools/pt/" rel="noopener">PVGIS</a> indica para a sua casa; nesse caso o fator de orientação já vem incluído no PVGIS se lá indicar a orientação do telhado.</p>
 <p>A <b>produção por kWp</b> é quanta energia um sistema de 1 kWp, virado a sul e bem inclinado, produz num ano. Já inclui as perdas normais de cabos, inversor e temperatura.</p>
 <p><b>Porquê cobrir só 60% e não 100%?</b> Os painéis produzem de dia e a maior parte das casas gasta mais à noite. Sem bateria, o excedente vai para a rede a um preço baixo. Um sistema do tamanho de 100% do consumo produz muito excedente e demora mais a pagar-se.</p>
 <p>A <b>área</b> considera painéis de cerca de 21% de eficiência, ou seja, cerca de 2,1 m² por painel de 450 W, sem contar os espaços entre filas.</p>
@@ -72,12 +80,13 @@
 <script src="common.js"></script>
 <script>
 {
-const {$, num, eur, n, persist, copy} = K;
-const IDS = ["kwh","reg","ori","cov","pw","ck"];
+const {$, num, eur, n, persist, actions} = K;
+const IDS = ["kwh","reg","yld","ori","cov","pw","ck"];
 const st = persist("eck-pv-v1", IDS);
-let last = "";
+let res = {};
 function calc() {
-  const annual = num("kwh") * 12, yld = num("reg") * num("ori");
+  const custom = !$("reg").value; $("yldl").hidden = !custom;
+  const annual = num("kwh") * 12, yld = (custom ? num("yld") : num("reg")) * (custom ? 1 : num("ori"));
   const kwpNeed = yld > 0 ? annual * num("cov") / 100 / yld : 0;
   const pw = Math.max(num("pw"), 1);
   const np = Math.max(Math.ceil(kwpNeed * 1000 / pw), 0);
@@ -86,13 +95,12 @@ function calc() {
   $("verd").textContent = `${n(kwp, 2)} kWp instalados (${n(np)} × ${n(pw)} W). Cobrem cerca de ${n(annual > 0 ? prod / annual * 100 : 0)}% do seu consumo anual.`;
   $("pan").innerHTML = "<span></span>".repeat(Math.min(np, 60));
   $("prod").textContent = n(prod) + " kWh"; $("area").textContent = n(area, 0) + " m²"; $("cost").textContent = eur(kwp * num("ck"), 0);
-  last = `${n(np)} painéis de ${n(pw)} W = ${n(kwp, 2)} kWp, cerca de ${n(prod)} kWh/ano, ${n(area)} m², custo de referência ${eur(kwp * num("ck"), 0)}.`;
+  res = {title: "Quantos painéis solares preciso", summary: `Para ${n(num("kwh"))} kWh/mês: ${n(np)} painéis de ${n(pw)} W (${n(kwp, 2)} kWp), cerca de ${n(prod)} kWh/ano e custo de referência de ${eur(kwp * num("ck"), 0)}.`, monthly: null};
   st.save();
 }
 $("f").addEventListener("input", calc);
 $("f").addEventListener("submit", e => e.preventDefault());
-$("reset").addEventListener("click", () => { st.reset(); calc(); $("cmsg").textContent = "Valores de referência repostos."; });
-$("copy").addEventListener("click", () => copy(last, $("cmsg")));
+actions(st, () => res);
 calc();
 }
 </script>

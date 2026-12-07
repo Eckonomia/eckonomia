@@ -8,21 +8,37 @@
 <meta name="description" content="Como a Eckonomia faz as contas: fórmulas, pressupostos e fontes de cada calculadora.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="canonical" href="https://eckonomia.pt/metodologia.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Eckonomia"><meta property="og:locale" content="pt_PT">
+<meta property="og:title" content="Metodologia e fontes"><meta property="og:description" content="Como a Eckonomia faz as contas: fórmulas, pressupostos e fontes de cada calculadora.">
+<meta property="og:url" content="https://eckonomia.pt/metodologia.html"><meta property="og:image" content="https://eckonomia.pt/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<nav class="top"><div class="wrap"><a class="logo" href="index.html">Eck<b>o</b>nomia</a><a href="combustiveis.html">Combustíveis</a><a href="carro-eletrico.html">Carro elétrico</a><a href="paineis-solares.html">Painéis solares</a><a href="retorno-upac.html">Retorno UPAC</a><a href="consumo-aparelhos.html">Aparelhos</a><a href="tarifa-bi-horaria.html">Bi-horária</a></div></nav>
+<nav class="top"><div class="wrap"><a class="logo" href="index.html">Eck<b>o</b>nomia</a><a href="combustiveis.html">Combustíveis</a><a href="carro-eletrico.html">Carro elétrico</a><a href="paineis-solares.html">Painéis solares</a><a href="retorno-upac.html">Retorno UPAC</a><a href="consumo-aparelhos.html">Aparelhos</a><a href="tarifa-bi-horaria.html">Bi-horária</a><a href="minha-poupanca.html">A minha poupança</a></div></nav>
 <header class="band"><div class="wrap">
 <h1>Metodologia e fontes</h1>
-<p class="lede">Todas as calculadoras usam fórmulas simples e públicas. Aqui estão os pressupostos de cada uma e de onde vêm os valores de referência. Última revisão: dezembro de 2026.</p>
+<p class="lede">Todas as calculadoras usam fórmulas simples e públicas. Aqui estão os pressupostos de cada uma e de onde vêm os valores de referência. Última revisão: 7 de dezembro de 2026.</p>
 </div></header>
 <main><section class="band"><div class="wrap"><article>
 <h2>Princípios</h2>
 <ul>
 <li>Todos os valores de referência podem ser alterados pelo utilizador.</li>
-<li>Os preços incluem IVA. Na eletricidade aplicamos 23% a todo o consumo. A taxa reduzida em parte do consumo de algumas casas baixa um pouco o preço real.</li>
+<li>Na eletricidade, simulamos a fatura completa, como explicado abaixo, em vez de usar um preço médio por kWh.</li>
 <li>Comparamos custos de energia. Preço de compra, manutenção e custos fixos da fatura ficam de fora, salvo indicação.</li>
 </ul>
+<h2>Como simulamos a fatura da luz</h2>
+<p>Todas as calculadoras de eletricidade usam o mesmo modelo de fatura mensal (Portugal continental, baixa tensão normal, mês de 30 dias):</p>
+<ul>
+<li><b>Energia:</b> kWh × preço do kWh sem IVA (por omissão, a tarifa transitória da ERSE).</li>
+<li><b>Potência contratada:</b> preço por dia da tarifa transitória da ERSE × 30.</li>
+<li><b>Taxas:</b> contribuição audiovisual de 2,85 €/mês, imposto especial de consumo de 0,001 €/kWh e taxa de exploração da DGEG de 0,07 €/mês.</li>
+<li><b>IVA a 6%:</b> primeiros 200 kWh do mês (300 em famílias numerosas) em potências até 6,9 kVA, e contribuição audiovisual.</li>
+<li><b>IVA a 23%:</b> restante energia, potência, imposto de consumo e taxa da DGEG.</li>
+</ul>
+<p>Quando a pergunta é «quanto custa a mais» ou «quanto poupo» (carro elétrico, painéis solares), comparamos duas faturas completas, com e sem essa mudança. Assim, os kWh que entram ou saem pagam o IVA certo. Validámos o modelo com um exemplo publicado de uma casa com 250 kWh e 6,9 kVA: dá 63,71 € contra 63,72 € publicados, por arredondamentos.</p>
+<p><b>Limitações:</b> não incluímos a tarifa social, a parte do termo de potência com IVA a 6% em potências até 3,45 kVA (alguns cêntimos por mês) nem descontos comerciais do mercado livre.</p>
 <h2>Pressupostos por calculadora</h2>
 <h3>Carro elétrico vs combustão</h3>
 <ul><li>Perdas na carga de 10% em carga lenta.</li><li>Preço do kWh = média ponderada entre casa e posto público.</li></ul>
@@ -34,7 +50,10 @@
 <ul><li>Compara só a energia; o custo da potência contratada é muito parecido nas duas opções.</li><li>Ponto de equilíbrio = (fora de vazio − simples) ÷ (fora de vazio − vazio).</li></ul>
 <h2>Fontes</h2>
 <div class="scroll"><table class="stack"><thead><tr><th>Valor</th><th>Fonte</th><th>Data</th></tr></thead><tbody>
-<tr><td>Tarifas transitórias BTN: simples 0,1711; fora de vazio 0,2045; vazio 0,1143 €/kWh, sem IVA</td><td><a href="https://www.erse.pt/media/hjab13zj/diretiva-erse-4-2026-ajuste-tenergia-se-4t2026.pdf">ERSE, Diretiva 4/2026</a></td><td>4.º trim. 2026</td></tr>
+<tr><td>Tarifas transitórias BTN: simples 0,1711; fora de vazio 0,2045; vazio 0,1143 €/kWh; potência de 0,1917 (3,45 kVA) a 1,0614 €/dia (20,7 kVA), sem IVA</td><td><a href="https://www.erse.pt/media/hjab13zj/diretiva-erse-4-2026-ajuste-tenergia-se-4t2026.pdf">ERSE, Diretiva 4/2026</a></td><td>4.º trim. 2026</td></tr>
+<tr><td>IVA a 6% nos primeiros 200 kWh por 30 dias (300 em famílias numerosas) até 6,9 kVA</td><td><a href="https://www.comparaja.pt/energia/artigos/impostos-na-conta-de-luz">ComparaJá, Lei n.º 38/2024</a></td><td>2026</td></tr>
+<tr><td>Contribuição audiovisual 2,85 € + IVA 6%; IEC 0,001 €/kWh e taxa DGEG 0,07 € + IVA 23%</td><td><a href="https://www.repsol.pt/particulares/assessoramento/como-e-calculado-o-preco-da-eletricidade/">Repsol</a> · <a href="https://www.erse.pt/consumidores-de-energia/eletricidade/compreender-a-fatura">ERSE</a></td><td>2026</td></tr>
+<tr><td>Exemplo de validação: fatura de 63,72 € com 250 kWh e 6,9 kVA</td><td><a href="https://simula.pt/artigos/preco-kwh-eletricidade-2026/">simula.pt</a></td><td>2026</td></tr>
 <tr><td>Proposta de variação média de +1,5% em janeiro de 2027</td><td><a href="https://www.erse.pt/media/xomgtpjd/comunicado_proposta_tse_2027_.pdf">ERSE, proposta de tarifas 2027</a></td><td>2026</td></tr>
 <tr><td>Novos períodos horários (vazio às 22h30 na bi-horária)</td><td><a href="https://www.erse.pt/media/4kply050/comunicado_novos-per%C3%ADodos-hor%C3%A1rios.pdf">ERSE, comunicado</a></td><td>2026</td></tr>
 <tr><td>Mudança de opção horária sem permanência de 12 meses</td><td><a href="https://www.erse.pt/comunicacao/comunicados/erse-aprova-regulamento-tarifario-do-setor-eletrico/">ERSE, regulamento tarifário</a></td><td>2026</td></tr>

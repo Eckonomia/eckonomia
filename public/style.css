@@ -70,3 +70,9 @@ nav.top a.logo{color:#fff;font-weight:800;font-size:21px;letter-spacing:-.02em}
 .byline{display:flex;gap:10px;align-items:center;font-size:14px;color:var(--mut);padding:0 max(5vw,16px) 24px;max-width:1240px;margin:0 auto}
 .byline .av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13px;color:#fff;background:var(--navy);flex:none}
 footer{background:var(--navy);color:#cdd8e4;border-top:0}footer a{color:#fff}
+details.adv{border:1px solid var(--line);border-radius:10px;padding:4px 14px;margin:0 0 18px}
+details.adv summary{font-size:15px;font-weight:600;padding:8px 0;min-height:auto}
+details.adv[open]{padding-bottom:14px}
+.chk{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--mut)}.chk input{width:auto;min-height:auto;margin:0}
+#acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.breakdown{font-size:13px;color:#b9c7d6;margin:4px 0 14px}

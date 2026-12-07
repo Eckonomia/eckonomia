@@ -8,6 +8,12 @@
 <meta name="description" content="Calcule quanto gasta cada aparelho lá de casa por mês: kWh e euros. Descubra o que mais pesa na fatura da luz.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="canonical" href="https://eckonomia.pt/consumo-aparelhos.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Eckonomia"><meta property="og:locale" content="pt_PT">
+<meta property="og:title" content="Consumo de aparelhos"><meta property="og:description" content="Calcule quanto gasta cada aparelho lá de casa por mês: kWh e euros. Descubra o que mais pesa na fatura da luz.">
+<meta property="og:url" content="https://eckonomia.pt/consumo-aparelhos.html"><meta property="og:image" content="https://eckonomia.pt/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Onde vejo a potência?", "acceptedAnswer": {"@type": "Answer", "text": "Na etiqueta ou na chapa do aparelho, em W ou kW. Aparelhos com motor ou resistência que liga e desliga, como frigorífico, termoacumulador ou ar condicionado, raramente estão sempre à potência máxima."}}, {"@type": "Question", "name": "O valor não bate com a minha fatura. Porquê?", "acceptedAnswer": {"@type": "Answer", "text": "Falta algum aparelho, os tempos de uso são diferentes, ou o preço do seu contrato é outro. Compare primeiro os kWh, que aparecem na fatura, e acerte o preço e a potência nas opções do contrato."}}, {"@type": "Question", "name": "Como baixo a fatura?", "acceptedAnswer": {"@type": "Answer", "text": "Ataque primeiro as barras maiores. Aparelhos que podem trabalhar à noite, como a máquina de lavar ou o termoacumulador, ficam mais baratos com tarifa bi-horária."}}]}</script>
 <link rel="stylesheet" href="style.css">
 <style>
 .ap{display:grid;grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr)) 44px;gap:8px;align-items:end;padding:8px 0;border-bottom:1px solid var(--line)}
@@ -16,7 +22,7 @@
 </style>
 </head>
 <body>
-<nav class="top"><div class="wrap"><a class="logo" href="index.html">Eck<b>o</b>nomia</a><a href="combustiveis.html">Combustíveis</a><a href="carro-eletrico.html">Carro elétrico</a><a href="paineis-solares.html">Painéis solares</a><a href="retorno-upac.html">Retorno UPAC</a><a href="consumo-aparelhos.html">Aparelhos</a><a href="tarifa-bi-horaria.html">Bi-horária</a></div></nav>
+<nav class="top"><div class="wrap"><a class="logo" href="index.html">Eck<b>o</b>nomia</a><a href="combustiveis.html">Combustíveis</a><a href="carro-eletrico.html">Carro elétrico</a><a href="paineis-solares.html">Painéis solares</a><a href="retorno-upac.html">Retorno UPAC</a><a href="consumo-aparelhos.html">Aparelhos</a><a href="tarifa-bi-horaria.html">Bi-horária</a><a href="minha-poupanca.html">A minha poupança</a></div></nav>
 <header class="band"><div class="wrap">
 <h1>Quanto gasta cada aparelho lá de casa?</h1>
 <p class="lede">Ajuste a potência e o tempo de uso de cada aparelho. Vê na hora os kWh e os euros por mês, e o que mais pesa na fatura.</p>
@@ -24,9 +30,11 @@
 <main>
 <section class="band"><div class="wrap calc">
 <form id="f" autocomplete="off">
-<fieldset><legend>Preço da eletricidade</legend><div class="g">
-<label class="full">Preço do kWh com IVA (€)<input id="pr" type="number" inputmode="decimal" min="0" step="0.01" value="0.21"></label>
-</div></fieldset>
+<details class="adv"><summary>O seu contrato de eletricidade</summary><div class="g">
+<label>Potência contratada<select id="kva"><option>3.45</option><option>4.6</option><option>5.75</option><option selected>6.9</option><option>10.35</option><option>13.8</option></select></label>
+<label>Preço do kWh sem IVA (€)<input id="pr" type="number" inputmode="decimal" min="0" step="0.0001" value="0.1711"></label>
+<label class="full chk"><input id="numerosa" type="checkbox"> Família numerosa (IVA a 6% até 300 kWh)</label>
+</div><p class="note">Valores iniciais: tarifa simples regulada da ERSE (4.º trimestre de 2026). No mercado livre, use o preço do kWh e a potência do seu contrato.</p></details>
 <fieldset><legend>Aparelhos</legend>
 <div id="list"></div>
 <div class="row"><button type="button" id="add">+ Adicionar aparelho</button><button type="button" id="def">Repor lista</button></div>
@@ -34,22 +42,24 @@
 </fieldset>
 </form>
 <aside class="out" aria-live="polite">
-<p class="cap">Total por mês</p>
+<p class="cap">Fatura estimada por mês</p>
 <div class="big" id="tot">0 €</div>
-<p class="verdict" id="verd"></p>
+<p class="verdict" id="verd"></p><p class="breakdown" id="brk"></p>
 <div class="bars" id="bars"></div>
-<div class="row"><button type="button" class="pri" id="copy">Copiar resultado</button></div>
+<div id="acts"></div>
 <p class="sub" id="cmsg" role="status"></p>
 </aside>
 </div></section>
 <section class="band" style="padding-top:0"><div class="wrap"><article>
 <h2>Como calculamos</h2>
 <div class="formula">kWh por mês = potência (W) ÷ 1000 × horas por dia × dias de uso por mês</div>
-<div class="formula">Custo por mês = kWh por mês × preço do kWh</div>
-<p>A conta inclui só a energia. A fatura tem ainda a potência contratada (um valor fixo por dia), taxas e a contribuição audiovisual, por isso o total da fatura é maior.</p>
+<div class="formula">Fatura = energia + potência contratada + taxas + IVA</div>
+<p>A estimativa segue as regras da fatura em Portugal continental: potência contratada por dia (tarifa regulada da ERSE), contribuição audiovisual de 2,85 €/mês, imposto especial de consumo de 0,001 €/kWh e taxa da DGEG de 0,07 €/mês. O IVA é de 6% nos primeiros 200 kWh do mês (300 em famílias numerosas) em potências até 6,9 kVA e na contribuição audiovisual, e de 23% no resto.</p>
+<p>O custo de cada aparelho é a sua parte do consumo multiplicada pelo preço médio efetivo do kWh, já com IVA e imposto de consumo. A parte fixa (potência e taxas) paga-se mesmo sem consumo.</p>
+<p><b>Limitações:</b> considera um mês de 30 dias e tarifa simples. Os aparelhos com motor ou resistência raramente trabalham sempre à potência máxima.</p>
 <h2>Perguntas frequentes</h2>
 <details><summary>Onde vejo a potência?</summary><p>Na etiqueta ou na chapa do aparelho, em W ou kW. Aparelhos com motor ou resistência que liga e desliga, como frigorífico, termoacumulador ou ar condicionado, raramente estão sempre à potência máxima.</p></details>
-<details><summary>O valor não bate com a minha fatura. Porquê?</summary><p>Falta algum aparelho, os tempos de uso são diferentes, ou a fatura inclui custos fixos. Compare os kWh, não os euros: os kWh aparecem na fatura.</p></details>
+<details><summary>O valor não bate com a minha fatura. Porquê?</summary><p>Falta algum aparelho, os tempos de uso são diferentes, ou o preço do seu contrato é outro. Compare primeiro os kWh, que aparecem na fatura, e acerte o preço e a potência nas opções do contrato.</p></details>
 <details><summary>Como baixo a fatura?</summary><p>Ataque primeiro as barras maiores. Aparelhos que podem trabalhar à noite, como a máquina de lavar ou o termoacumulador, ficam mais baratos com <a href="tarifa-bi-horaria.html">tarifa bi-horária</a>.</p></details>
 </article></div></section>
 </main>
@@ -58,7 +68,7 @@
 <script src="common.js"></script>
 <script>
 {
-const {$, num, eur, n, esc, bars, copy} = K;
+const {$, num, eur, n, esc, bars, actions, bill} = K;
 const DEF = [
   ["Frigorífico (média)", 40, 24, 30], ["Termoacumulador", 1500, 2, 30], ["Máquina de lavar roupa", 1000, 1, 12],
   ["Forno elétrico", 2000, 0.5, 12], ["Placa de indução", 1500, 1, 30], ["Ar condicionado", 1000, 3, 10],
@@ -66,7 +76,7 @@ const DEF = [
 let items;
 try { items = JSON.parse(localStorage.getItem("eck-ap-v1") || "null"); } catch (e) {}
 if (!Array.isArray(items)) items = DEF.map(r => r.slice());
-try { const p = localStorage.getItem("eck-ap-pr"); if (p) $("pr").value = p; } catch (e) {}
+try { const p = JSON.parse(localStorage.getItem("eck-ap-c") || "null"); if (p) { $("pr").value = p.pr; $("kva").value = p.kva; $("numerosa").checked = p.num; } } catch (e) {}
 const COLS = ["var(--ev)", "var(--gas)", "var(--sun)", "var(--die)"];
 let last = "";
 function render() {
@@ -77,16 +87,20 @@ function render() {
 <label>Dias/mês<input data-k="3" type="number" inputmode="decimal" min="0" max="31" step="1" value="${esc(r[3])}"></label>
 <button type="button" data-del="${i}" aria-label="Remover ${esc(r[0])}">×</button></div>`).join("");
 }
+let res = {};
 function calc() {
-  const pr = num("pr");
+  const pr = num("pr"), kva = Number($("kva").value), numerosa = $("numerosa").checked;
   const rows = items.map(r => { const k = (parseFloat(r[1]) || 0) / 1000 * (parseFloat(r[2]) || 0) * (parseFloat(r[3]) || 0); return {name: r[0] || "Sem nome", k}; });
   const tk = rows.reduce((a, r) => a + r.k, 0);
+  const b = bill({kwh: tk, price: pr, kva, numerosa}), fixed = bill({kwh: 0, price: pr, kva, numerosa}).total;
+  const perKwh = tk > 0 ? (b.total - fixed) / tk : 0;
   rows.sort((a, b) => b.k - a.k);
-  bars($("bars"), rows.map((r, i) => ({n: r.name, v: r.k * pr, col: COLS[i % 4], sub: `${n(r.k, 1)} kWh/mês · ${tk > 0 ? n(r.k / tk * 100) : 0}% do total`})), v => eur(v) + "/mês");
-  $("tot").textContent = eur(tk * pr, 0);
-  $("verd").textContent = rows.length ? `${n(tk)} kWh por mês. O que mais pesa: ${rows[0].name.toLowerCase()}, ${eur(rows[0].k * pr)} por mês.` : "Adicione um aparelho.";
-  last = `Consumo estimado: ${n(tk)} kWh/mês, ${eur(tk * pr)}/mês. ` + rows.map(r => `${r.name}: ${eur(r.k * pr)}`).join("; ");
-  try { localStorage.setItem("eck-ap-v1", JSON.stringify(items)); localStorage.setItem("eck-ap-pr", $("pr").value); } catch (e) {}
+  bars($("bars"), rows.map((r, i) => ({n: r.name, v: r.k * perKwh, col: COLS[i % 4], sub: `${n(r.k, 1)} kWh/mês · ${tk > 0 ? n(r.k / tk * 100) : 0}% do consumo`})), v => eur(v) + "/mês");
+  $("tot").textContent = eur(b.total, 0);
+  $("verd").textContent = rows.length ? `${n(tk)} kWh por mês. O que mais pesa: ${rows[0].name.toLowerCase()}, ${eur(rows[0].k * perKwh)} por mês.` : "Adicione um aparelho.";
+  $("brk").textContent = `Energia ${eur(b.energy)} · potência ${eur(b.pot)} · taxas ${eur(b.taxes)} · IVA ${eur(b.iva)}. Mesmo sem consumo pagaria ${eur(fixed)}/mês.`;
+  res = {title: "Consumo de aparelhos", summary: `Consumo estimado de ${n(tk)} kWh/mês: fatura de cerca de ${eur(b.total, 0)}/mês. O que mais pesa: ${rows[0] ? rows[0].name.toLowerCase() : "-"}.`, monthly: null};
+  try { localStorage.setItem("eck-ap-v1", JSON.stringify(items)); localStorage.setItem("eck-ap-c", JSON.stringify({pr: $("pr").value, kva: $("kva").value, num: $("numerosa").checked})); } catch (e) {}
 }
 $("list").addEventListener("input", e => {
   const row = e.target.closest(".ap"); if (!row) return;
@@ -96,11 +110,11 @@ $("list").addEventListener("click", e => {
   const d = e.target.closest("[data-del]"); if (!d) return;
   items.splice(+d.dataset.del, 1); render(); calc();
 });
-$("pr").addEventListener("input", calc);
+["pr","kva","numerosa"].forEach(id => $(id).addEventListener("input", calc));
 $("add").addEventListener("click", () => { items.push(["Novo aparelho", 500, 1, 30]); render(); calc(); const ins = $("list").querySelectorAll(".nm input"); ins[ins.length - 1].focus(); });
 $("def").addEventListener("click", () => { items = DEF.map(r => r.slice()); render(); calc(); });
 $("f").addEventListener("submit", e => e.preventDefault());
-$("copy").addEventListener("click", () => copy(last, $("cmsg")));
+actions({link: () => location.origin + location.pathname, reset() { items = DEF.map(r => r.slice()); render(); calc(); }}, () => res);
 render(); calc();
 }
 </script>

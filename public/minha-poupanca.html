@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A minha poupança</title>
+<meta name="description" content="As suas simulações guardadas na Eckonomia, num só lugar.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="canonical" href="https://eckonomia.pt/minha-poupanca.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Eckonomia"><meta property="og:locale" content="pt_PT">
+<meta property="og:title" content="A minha poupança"><meta property="og:description" content="As suas simulações guardadas na Eckonomia, num só lugar.">
+<meta property="og:url" content="https://eckonomia.pt/minha-poupanca.html"><meta property="og:image" content="https://eckonomia.pt/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="style.css">
+<style>
+.sum{background:var(--navy);color:#fff;border-radius:16px;padding:clamp(18px,3vw,28px)}
+.sum .big{color:var(--save)}
+.list{display:grid;gap:12px;margin-top:20px}
+.item{border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;align-items:start}
+.item h3{margin:0;font-size:17px}.item p{margin:0;font-size:15px}.item .meta{font-size:13px;color:var(--mut)}
+.item .m{font-weight:800;font-size:20px;color:var(--saveink);white-space:nowrap}
+.item .acts{grid-column:1/-1;display:flex;gap:10px;flex-wrap:wrap}
+.item .acts a,.item .acts button{font-size:14px;min-height:40px;display:inline-flex;align-items:center}
+.empty{border:1px dashed var(--line);border-radius:14px;padding:24px;color:var(--mut)}
+</style>
+</head>
+<body>
+<nav class="top"><div class="wrap"><a class="logo" href="index.html">Eck<b>o</b>nomia</a><a href="combustiveis.html">Combustíveis</a><a href="carro-eletrico.html">Carro elétrico</a><a href="paineis-solares.html">Painéis solares</a><a href="retorno-upac.html">Retorno UPAC</a><a href="consumo-aparelhos.html">Aparelhos</a><a href="tarifa-bi-horaria.html">Bi-horária</a><a href="minha-poupanca.html">A minha poupança</a></div></nav>
+<header class="band"><div class="wrap">
+<h1>A minha poupança</h1>
+<p class="lede">As simulações que guardou, num só lugar. Ficam apenas neste navegador: não pedimos conta nem dados pessoais.</p>
+</div></header>
+<main><section class="band"><div class="wrap" style="max-width:860px">
+<div class="sum" aria-live="polite"><p class="cap">Poupança possível somando as suas simulações</p><div class="big" id="tot">0 €</div><p class="verdict" id="yr"></p><p class="breakdown">Soma só as simulações que indicam uma poupança mensal. Cenários alternativos sobre a mesma coisa (por exemplo, dois carros diferentes) não se somam na vida real.</p></div>
+<div class="list" id="list"></div>
+</div></section></main>
+<footer class="band"><div class="wrap"><p>Eckonomia · <a href="sobre.html">Sobre</a> · <a href="privacidade.html">Privacidade</a> · <a href="metodologia.html">Metodologia e fontes</a></p></div></footer>
+<script src="common.js"></script>
+<script>
+{
+const {$, eur, esc} = K;
+let list = [];
+try { list = JSON.parse(localStorage.getItem("eck-saved") || "[]"); } catch (e) {}
+function render() {
+  const tot = list.reduce((a, r) => a + (r.monthly > 0 ? r.monthly : 0), 0);
+  $("tot").textContent = eur(tot, 0) + "/mês";
+  $("yr").textContent = `Cerca de ${eur(tot * 12, 0)} por ano.`;
+  $("list").innerHTML = list.length ? list.map((r, i) => `<div class="item"><div><h3>${esc(r.title)}</h3><p>${esc(r.summary)}</p><div class="meta">Guardado a ${esc(r.t)}</div></div>${r.monthly > 0 ? `<div class="m">${esc(eur(r.monthly, 0))}/mês</div>` : "<div></div>"}<div class="acts"><a href="${esc(r.url)}">Abrir e ajustar</a><button type="button" data-del="${i}">Apagar</button></div></div>`).join("")
+    : `<div class="empty">Ainda não guardou nenhuma simulação. Use uma <a href="index.html">calculadora</a> e carregue em "Guardar em A minha poupança".</div>`;
+}
+$("list").addEventListener("click", e => {
+  const b = e.target.closest("[data-del]"); if (!b) return;
+  list.splice(Number(b.dataset.del), 1);
+  try { localStorage.setItem("eck-saved", JSON.stringify(list)); } catch (err) {}
+  render();
+});
+render();
+}
+</script>
+</body>
+</html>
