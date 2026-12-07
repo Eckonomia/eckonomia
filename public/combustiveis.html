@@ -59,13 +59,14 @@
 <div class="card" id="fc"></div>
 <div class="card" style="margin-top:16px">
 <h3 style="margin-top:0">Quanto custa atestar?</h3>
-<div class="g">
+<div class="g" data-pdf-form>
 <label>Combustível<select id="ft"><option value="0">Gasóleo simples</option><option value="1">Gasolina 95 simples</option><option value="2">GPL Auto</option></select></label>
 <label>Litros<input id="lt" type="number" inputmode="decimal" min="1" step="1" value="50"></label>
 <label class="full">Preço no seu posto (€/l, opcional)<input id="mp" type="number" inputmode="decimal" min="0" step="0.001" placeholder="ex.: 1,899"></label>
 </div>
-<p style="margin:14px 0 0"><span id="filll">Ao preço médio desta semana:</span> <span class="big2" id="fill">–</span></p>
-<p class="note" id="fillc" style="font-size:15px"></p>
+<div data-pdf-res><p style="margin:14px 0 0"><span id="filll">Ao preço médio desta semana:</span> <span class="big2" id="fill">–</span></p>
+<p class="note" id="fillc" style="font-size:15px"></p></div>
+<div id="acts"></div><p class="note" id="cmsg" role="status"></p>
 <p class="note">Quer comparar com um carro elétrico? Veja a <a href="carro-eletrico.html">calculadora elétrico vs combustão</a>.</p>
 </div>
 </div>
@@ -140,6 +141,8 @@ function fill() {
 }
 try { const f = JSON.parse(localStorage.getItem("eck-fill") || "null"); if (f) { $("ft").value = f.ft; $("lt").value = f.lt; $("mp").value = f.mp; } } catch (e) {}
 ["ft","lt","mp"].forEach(id => $(id).addEventListener("input", fill)); fill();
+K.actions({ link: () => location.origin + location.pathname, reset() { $("ft").value = "0"; $("lt").value = "50"; $("mp").value = ""; fill(); } },
+  () => ({ title: "Quanto custa atestar", summary: `${$("filll").textContent} ${$("fill").textContent} (${$("lt").value} litros de ${$("ft").selectedOptions[0].text}). ${$("fillc").textContent}`, monthly: null }));
 function draw() {
   const s = $("svg"), W = s.clientWidth, H = s.clientHeight; if (!W) return;
   const vals = WEEKS.flatMap(w => [w.die, w.gas]), lo = Math.min(...vals) - 0.03, hi = Math.max(...vals) + 0.03;

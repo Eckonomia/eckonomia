@@ -592,7 +592,7 @@ renderer.setAnimationLoop(() => { controls.update(); renderer.render(scene, came
 
 if (!$("mon").dataset.set) { /* começa no mês atual */ }
 syncType(); syncMode(); placeSun(); build();
-actions(st, () => res);
+actions(st, () => { renderer.render(scene, camera); let img = null; try { img = renderer.domElement.toDataURL("image/jpeg", 0.85); } catch (e) {} const cv = renderer.domElement; return { ...res, img, ratio: cv.height / cv.width }; });
 </script>
 </body>
 </html>

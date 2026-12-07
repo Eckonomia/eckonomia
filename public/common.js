@@ -53,9 +53,73 @@ window.K = (() => {
 
   // Partilhar e guardar em «A minha poupança».
   // get() devolve { title, summary, monthly } com monthly = poupança mensal em euros (ou null).
+  // ===== Relatório em PDF, criado no próprio dispositivo =====
+  let jspdfP = null;
+  const loadJsPDF = () => jspdfP || (jspdfP = new Promise((ok, ko) => { const sc = document.createElement("script"); sc.src = "vendor/jspdf.umd.min.js"; sc.onload = () => ok(window.jspdf.jsPDF); sc.onerror = ko; document.head.append(sc); }));
+  // As fontes base do PDF só têm o alfabeto latino: trocar símbolos que não existem nelas
+  const clean = t => String(t ?? "").replace(/≈/g, "~").replace(/²/g, "2").replace(/³/g, "3").replace(/[→⟶]/g, "->").replace(/≤/g, "<=").replace(/≥/g, ">=").replace(/×/g, "x").replace(/−/g, "-").replace(/[\u00a0\u202f]/g, " ")
+    .replace(/[^\x20-\x7e\u00a1-\u00ff€–—‘’“”•…]/g, "").replace(/[ \t]+/g, " ").trim();
+  function formData() {
+    const rows = [], seen = new Set();
+    document.querySelectorAll("form input, form select, [data-pdf-form] input, [data-pdf-form] select").forEach(el => {
+      if (el.type === "hidden" || el.type === "file" || el.closest("[hidden]") || !el.id || seen.has(el.id)) return;
+      const lab = el.closest("label") || document.querySelector(`label[for="${el.id}"]`); if (!lab) return;
+      let name = ""; lab.childNodes.forEach(nd => { if (nd.nodeType === 3 || (nd.nodeType === 1 && !nd.matches("input,select,span.tip,b[id]"))) name += nd.textContent; });
+      let val = el.tagName === "SELECT" ? el.options[el.selectedIndex]?.text : el.type === "checkbox" ? (el.checked ? "Sim" : "Não") : el.value;
+      name = clean(name).replace(/:$/, ""); if (!name || val === "") return; seen.add(el.id); rows.push([name, clean(val)]);
+    });
+    return rows;
+  }
+  function resultText() {
+    const box = document.querySelector(".out, .res, [data-pdf-res]"); if (!box) return [];
+    const hide = [...box.querySelectorAll("#acts, #cmsg, button, a[href^='retorno'], svg")].map(x => [x, x.style.display]);
+    hide.forEach(([x]) => x.style.display = "none");
+    // Os números com rótulo («Poupança por ano» + valor) ficam numa linha: "Poupança por ano: 785 €"
+    const kp = [...box.querySelectorAll(".kp > div, .kpis > div")].map(d => { const b = d.querySelector("b"); return b ? clean(d.textContent.replace(b.textContent, "")) + ": " + clean(b.textContent) : clean(d.textContent); });
+    const kpBoxes = [...box.querySelectorAll(".kp, .kpis")].map(x => [x, x.style.display]); kpBoxes.forEach(([x]) => x.style.display = "none");
+    const txt = box.innerText;
+    kpBoxes.forEach(([x, d]) => x.style.display = d);
+    hide.forEach(([x, d]) => x.style.display = d);
+    return [...txt.split("\n").map(clean).filter(Boolean), ...kp];
+  }
+  async function pdf(r, url) {
+    const JsPDF = await loadJsPDF(), doc = new JsPDF({ unit: "mm", format: "a4" }), W = 210, M = 16, CW = W - 2 * M; let y = 0;
+    const navy = [15, 39, 66], amber = [245, 166, 35], grey = [90, 100, 112];
+    const page = () => { doc.addPage(); y = 18; };
+    const need = h => { if (y + h > 280) page(); };
+    const para = (t, size = 10, color = [20, 20, 20], style = "normal", gap = 1.5) => {
+      doc.setFont("helvetica", style); doc.setFontSize(size); doc.setTextColor(...color);
+      const lines = doc.splitTextToSize(clean(t), CW), lh = size * 0.42; need(lines.length * lh); doc.text(lines, M, y + lh * 0.8); y += lines.length * lh + gap;
+    };
+    const head = t => { y += 3; need(12); doc.setDrawColor(...amber); doc.setLineWidth(0.8); doc.line(M, y, M + 12, y); y += 4; para(t, 13, navy, "bold", 2); };
+    doc.setFillColor(...navy); doc.rect(0, 0, W, 30, "F");
+    doc.setFont("helvetica", "bold"); doc.setFontSize(20); doc.setTextColor(255, 255, 255); doc.text("Eckonomia", M, 14);
+    doc.setFont("helvetica", "normal"); doc.setFontSize(10); doc.setTextColor(...amber); doc.text("Faça as contas. Poupe com confiança.", M, 21);
+    doc.setTextColor(220, 228, 236); doc.text(clean(new Date().toLocaleDateString("pt-PT", { day: "numeric", month: "long", year: "numeric" })), W - M, 14, { align: "right" });
+    y = 40; para(r.title || document.title, 16, navy, "bold", 2);
+    if (r.summary) para(r.summary, 11, [20, 20, 20], "normal", 2);
+    if (r.img) { try { const h = Math.min(CW * (r.ratio || 0.56), 120), w2 = h / (r.ratio || 0.56); need(h + 4); doc.addImage(r.img, "JPEG", M + (CW - w2) / 2, y, w2, h); y += h + 4; } catch (e) {} }
+    const res = resultText(); if (res.length) { head("Resultados"); res.forEach(l => para(l, 10)); }
+    const data = formData();
+    if (data.length) {
+      head("Os seus dados");
+      data.forEach(([k, v]) => { doc.setFontSize(10); const kl = doc.splitTextToSize(k, CW * 0.6), h = kl.length * 4.2 + 1.5; need(h);
+        doc.setFont("helvetica", "normal"); doc.setTextColor(...grey); doc.text(kl, M, y + 3.4);
+        doc.setFont("helvetica", "bold"); doc.setTextColor(20, 20, 20); doc.text(doc.splitTextToSize(v, CW * 0.38), W - M, y + 3.4, { align: "right" }); y += h; });
+    }
+    head("Rever ou alterar esta simulação");
+    para("Abra este endereço para voltar a ver a simulação com os mesmos valores:", 10, grey);
+    doc.setTextColor(...navy); doc.setFontSize(9); const ul = doc.splitTextToSize(url, CW); need(ul.length * 4); doc.textWithLink(ul[0], M, y + 3, { url }); if (ul.length > 1) doc.text(ul.slice(1), M, y + 7); y += ul.length * 4 + 2;
+    para("Estimativa informativa com base nas tarifas e nos dados públicos indicados em eckonomia.pt/metodologia.html. Não substitui uma proposta de um instalador ou do seu comercializador.", 8.5, grey);
+    const pages = doc.getNumberOfPages();
+    for (let i = 1; i <= pages; i++) { doc.setPage(i); doc.setFontSize(8); doc.setTextColor(...grey); doc.setFont("helvetica", "normal"); doc.text("eckonomia.pt", M, 290); doc.text(`${i} / ${pages}`, W - M, 290, { align: "right" }); }
+    const slug = (location.pathname.split("/").pop() || "simulacao").replace(/\.html$/, "") || "simulacao";
+    doc.save(`eckonomia-${slug}-${new Date().toISOString().slice(0, 10)}.pdf`);
+  }
+
   function actions(st, get) {
     const box = $("acts"); if (!box) return;
-    box.innerHTML = `<button type="button" class="pri" data-a="save">Guardar em A minha poupança</button><button type="button" data-a="share">Partilhar</button><button type="button" data-a="reset">Repor valores</button>`;
+    box.innerHTML = `<button type="button" class="pri" data-a="save">Guardar em A minha poupança</button><button type="button" data-a="pdf">Descarregar PDF</button><button type="button" data-a="share">Partilhar</button><button type="button" data-a="reset">Repor valores</button>`;
     const msg = $("cmsg");
     box.addEventListener("click", async e => {
       const a = e.target.closest("button")?.dataset.a; if (!a) return;
@@ -68,6 +132,10 @@ window.K = (() => {
           localStorage.setItem("eck-saved", JSON.stringify(list.slice(0, 30)));
           msg.innerHTML = `Guardado. <a href="minha-poupanca.html" style="color:var(--y)">Ver A minha poupança →</a>`;
         } catch (err) { msg.textContent = "Não foi possível guardar neste navegador."; }
+      }
+      if (a === "pdf") {
+        msg.textContent = "A preparar o PDF…";
+        try { await pdf(r, url); msg.textContent = "PDF descarregado."; } catch (err) { msg.textContent = "Não foi possível criar o PDF neste navegador."; }
       }
       if (a === "share") {
         const text = `${r.summary} Faça a sua conta: ${url}`;
