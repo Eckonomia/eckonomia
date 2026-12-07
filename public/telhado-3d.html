@@ -97,7 +97,7 @@ input[type=range]{padding:0;border:0;min-height:32px;accent-color:#f5a623}
 <input id="mode" type="hidden" value="0">
 <div id="m0"><label>Consumo médio da casa (kWh/mês)<input id="cons" type="number" inputmode="decimal" min="0" step="10" value="300"></label></div>
 <div id="m1" hidden>
-<label class="drop" id="drop">Carregar a fatura em PDF (opcional)<input id="pdf" type="file" accept="application/pdf"><span class="tip" style="display:block">A fatura é lida só no seu dispositivo: nada é enviado para a internet.</span></label>
+<label class="drop" id="drop">Carregar a fatura: PDF ou fotografia (opcional)<input id="pdf" type="file" accept="application/pdf,image/*"><span class="tip" style="display:block">A fatura é lida só no seu dispositivo: nada é enviado para a internet.</span></label>
 <p class="tip" id="pdfmsg" role="status"></p>
 <div id="cands"></div>
 <div class="g">
@@ -157,7 +157,7 @@ input[type=range]{padding:0;border:0;min-height:32px;accent-color:#f5a623}
 <div class="formula">Produção da água = kWp da água × produção de referência da região × (radiação na água ÷ radiação ideal)</div>
 <p><b>Quanto da energia gasta em casa:</b> usamos os perfis oficiais da E-REDES para 2026, de 15 em 15 minutos ao longo do ano: o perfil doméstico (BTN C) para o consumo e o perfil de microprodução solar (MP) para os painéis. Em cada quarto de hora, a casa usa a energia dos painéis até ao que está a consumir; o resto vai para a rede. Uma casa típica gasta mais ao fim do dia (pico às 20h–21h), quando já não há sol, por isso, sem bateria, os painéis cobrem no máximo cerca de 45% a 50% do consumo, por maiores que sejam.</p>
 <p><b>Tamanho recomendado:</b> comparámos, para consumos de 2000 a 8000 kWh por ano, o ganho a 25 anos de cada número de painéis (1500 € por kWp, luz a subir 2% ao ano, excedente a 0,05 €/kWh, perda de 0,5% por ano nos painéis, taxa de desconto de 3% a 5%). O melhor resultado fica sempre perto de produzir o mesmo que a casa consome num ano (entre 0,7 e 1,4 vezes), cobrindo cerca de 41% a 46% do consumo e pagando-se em 7 a 9 anos.</p>
-<p><b>Consumo a partir da fatura:</b> uma fatura de inverno mostra mais consumo do que a média do ano, e uma de verão menos. Para passar a fatura a consumo anual, dividimos pelo peso desse mês no perfil doméstico da E-REDES (por exemplo, em janeiro uma casa gasta por dia cerca de 28% acima da média do ano). O PDF da fatura é lido no seu próprio dispositivo e não é enviado para lado nenhum; confirme sempre os valores encontrados.</p>
+<p><b>Consumo a partir da fatura:</b> uma fatura de inverno mostra mais consumo do que a média do ano, e uma de verão menos. Para passar a fatura a consumo anual, dividimos pelo peso desse mês no perfil doméstico da E-REDES (por exemplo, em janeiro uma casa gasta por dia cerca de 28% acima da média do ano). O PDF ou a fotografia da fatura são lidos no seu próprio dispositivo (as fotografias com reconhecimento de texto Tesseract) e não é enviado para lado nenhum; confirme sempre os valores encontrados.</p>
 <p><b>Baterias:</b> repetimos a simulação de 15 em 15 minutos com a bateria a guardar a energia que sobra e a devolvê-la quando a casa precisa (90% de rendimento, 90% da capacidade utilizável, potência até metade da capacidade por hora). Como o perfil da E-REDES é a média de muitas casas, a cobertura com bateria é um valor máximo: picos de consumo e dias seguidos de chuva numa casa real fazem-na baixar.</p>
 <p><b>Melhor inclinação:</b> é a inclinação que, virada a sul, recebe mais radiação ao longo do ano na sua cidade. A produção muda muito pouco perto do ótimo: 10° a mais ou a menos custam menos de 2%. Ferramentas com dados meteorológicos reais, como o PVGIS, indicam por vezes alguns graus a mais.</p>
 <p><b>Limitações:</b> não entram sombras de árvores, chaminés ou prédios vizinhos, nem janelas no telhado. A produção de referência é regional (cerca de 1450 kWh/kWp no norte, 1550 no centro e Lisboa e 1700 no Alentejo e Algarve); para o valor exato da sua morada, use o <a href="https://re.jrc.ec.europa.eu/pvg_tools/en/" rel="noopener">PVGIS</a> na <a href="paineis-solares.html">calculadora simples</a>. Os perfis da E-REDES representam a média das casas portuguesas: quem está em casa durante o dia, ou tem carro elétrico carregado ao sol, aproveita mais. Um instalador deve sempre confirmar a estrutura do telhado.</p>
@@ -499,10 +499,15 @@ $("pdf").addEventListener("change", e => { const f = e.target.files[0]; if (f) r
 async function readBill(file) {
   const msg = $("pdfmsg"); msg.textContent = "A ler a fatura…"; $("cands").innerHTML = "";
   try {
-    const pdfjs = await import("./vendor/pdfjs/pdf.min.mjs");
-    pdfjs.GlobalWorkerOptions.workerSrc = "./vendor/pdfjs/pdf.worker.min.mjs";
-    const doc = await pdfjs.getDocument({ data: await file.arrayBuffer() }).promise; let text = "";
-    for (let p = 1; p <= Math.min(doc.numPages, 6); p++) { const c = await (await doc.getPage(p)).getTextContent(); text += " " + c.items.map(i => i.str).join(" "); }
+    let text = "";
+    if (file.type.startsWith("image/")) text = await ocr(file, msg);
+    else {
+      const pdfjs = await import("./vendor/pdfjs/pdf.min.mjs");
+      pdfjs.GlobalWorkerOptions.workerSrc = "./vendor/pdfjs/pdf.worker.min.mjs";
+      const doc = await pdfjs.getDocument({ data: await file.arrayBuffer() }).promise;
+      for (let p = 1; p <= Math.min(doc.numPages, 6); p++) { const c = await (await doc.getPage(p)).getTextContent(); text += " " + c.items.map(i => i.str).join(" "); }
+      if (text.replace(/\s/g, "").length < 40) { msg.textContent = "Este PDF é uma digitalização: a ler o texto da imagem…"; const pg = await doc.getPage(1), vp = pg.getViewport({ scale: 2.5 }), cv = document.createElement("canvas"); cv.width = vp.width; cv.height = vp.height; await pg.render({ canvasContext: cv.getContext("2d"), viewport: vp }).promise; text = await ocr(cv, msg); }
+    }
     text = text.replace(/\s+/g, " ");
     const found = parseBill(text);
     if (found.days) { $("fd").value = found.days; }
@@ -511,11 +516,20 @@ async function readBill(file) {
       $("fk").value = found.best;
       $("cands").innerHTML = found.kwh.length > 1 ? `<span class="tip" style="width:100%;margin:0">Valores em kWh encontrados; toque no consumo deste período se não for ${n(found.best)}:</span>` + found.kwh.map(v => `<button type="button" data-k="${v}">${n(v)} kWh</button>`).join("") : "";
       msg.textContent = `Encontrámos ${n(found.best)} kWh${found.days ? ` em ${found.days} dias` : ""}${found.kva ? `, potência ${found.kva} kVA` : ""}. Confirme os valores em baixo.`;
-    } else msg.textContent = "Não encontrámos o consumo nesta fatura (pode ser uma imagem digitalizada). Escreva os valores em baixo: estão na secção de consumos da fatura.";
+    } else msg.textContent = "Não encontrámos o consumo nesta fatura. Se for uma fotografia, tente com boa luz, a direito e só com a parte dos consumos. Também pode escrever os valores em baixo: estão na secção de consumos da fatura.";
     st.save(); calc();
-  } catch (err) { msg.textContent = "Não foi possível ler este PDF. Escreva os valores da fatura em baixo."; }
+  } catch (err) { msg.textContent = "Não foi possível ler este ficheiro. Escreva os valores da fatura em baixo."; }
 }
 $("cands").addEventListener("click", e => { const b = e.target.closest("[data-k]"); if (b) { $("fk").value = b.dataset.k; calc(); } });
+// Leitura de fotografias (OCR) no próprio dispositivo, com Tesseract e o modelo de português
+let ocrLib = null;
+async function ocr(img, msg) {
+  if (!ocrLib) ocrLib = new Promise((ok, ko) => { const sc = document.createElement("script"); sc.src = "./vendor/ocr/tesseract.min.js"; sc.onload = () => ok(window.Tesseract); sc.onerror = ko; document.head.append(sc); });
+  const T = await ocrLib;
+  const w = await T.createWorker("por", 1, { workerPath: "./vendor/ocr/worker.min.js", corePath: "./vendor/ocr/core", langPath: "./vendor/ocr/lang", gzip: true,
+    logger: m => { if (m.status === "recognizing text") msg.textContent = `A ler a fotografia… ${Math.round(m.progress * 100)}%`; } });
+  try { const { data } = await w.recognize(img); return data.text.replace(/(\d)\s?[oO](?=\d)/g, "$10"); } finally { await w.terminate(); }
+}
 function parseBill(t) {
   const num2 = s => Number(s.replace(/\.(?=\d{3}\b)/g, "").replace(",", "."));
   const kwh = [], seen = new Set(), weighted = []; let prevEnd = 0;
