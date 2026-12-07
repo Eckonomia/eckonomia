@@ -62,8 +62,10 @@
 <div class="g">
 <label>Combustível<select id="ft"><option value="0">Gasóleo simples</option><option value="1">Gasolina 95 simples</option><option value="2">GPL Auto</option></select></label>
 <label>Litros<input id="lt" type="number" inputmode="decimal" min="1" step="1" value="50"></label>
+<label class="full">Preço no seu posto (€/l, opcional)<input id="mp" type="number" inputmode="decimal" min="0" step="0.001" placeholder="ex.: 1,899"></label>
 </div>
-<p style="margin:14px 0 0">Ao preço médio desta semana: <span class="big2" id="fill">–</span></p>
+<p style="margin:14px 0 0"><span id="filll">Ao preço médio desta semana:</span> <span class="big2" id="fill">–</span></p>
+<p class="note" id="fillc" style="font-size:15px"></p>
 <p class="note">Quer comparar com um carro elétrico? Veja a <a href="carro-eletrico.html">calculadora elétrico vs combustão</a>.</p>
 </div>
 </div>
@@ -123,10 +125,21 @@ $("fc").innerHTML = `<h3 style="margin-top:0">Previsão para ${dia(FORECAST.from
 <p class="note">Previsão do ${FORECAST.src}. Comparada com a média de ${dia(last.d)}; pode mudar se o desconto do ISP for alterado.</p>`;
 }
 function fill() {
-  const k = FUELS.at(Number($("ft").value))[0];
-  $("fill").textContent = eur(num("lt") * lastOf(k)[k]);
+  const k = FUELS.at(Number($("ft").value))[0], avg = lastOf(k)[k], lt = num("lt"), mine = num("mp");
+  if (mine > 0) {
+    const d = (mine - avg) * lt;
+    $("filll").textContent = "No seu posto, atestar custa:";
+    $("fill").textContent = eur(mine * lt);
+    $("fillc").innerHTML = `${Math.abs(d) < 0.05 ? "Igual à média nacional." : `<b class="${d > 0 ? "up" : "dn"}" style="filter:brightness(.8)">${eur(Math.abs(d))} ${d > 0 ? "a mais" : "a menos"}</b> do que ao preço médio (${p3(avg)} €/l). Num ano, a atestar uma vez por semana, são ${eur(Math.abs(d) * 52, 0)} ${d > 0 ? "a mais" : "poupados"}.`}`;
+  } else {
+    $("filll").textContent = "Ao preço médio desta semana:";
+    $("fill").textContent = eur(lt * avg);
+    $("fillc").textContent = "Indique o preço do posto onde costuma abastecer para comparar com a média.";
+  }
+  try { localStorage.setItem("eck-fill", JSON.stringify({ft: $("ft").value, lt: $("lt").value, mp: $("mp").value})); } catch (e) {}
 }
-$("ft").addEventListener("input", fill); $("lt").addEventListener("input", fill); fill();
+try { const f = JSON.parse(localStorage.getItem("eck-fill") || "null"); if (f) { $("ft").value = f.ft; $("lt").value = f.lt; $("mp").value = f.mp; } } catch (e) {}
+["ft","lt","mp"].forEach(id => $(id).addEventListener("input", fill)); fill();
 function draw() {
   const s = $("svg"), W = s.clientWidth, H = s.clientHeight; if (!W) return;
   const vals = WEEKS.flatMap(w => [w.die, w.gas]), lo = Math.min(...vals) - 0.03, hi = Math.max(...vals) + 0.03;
