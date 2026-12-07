@@ -47,6 +47,7 @@ input[type=range]{padding:0;border:0;min-height:32px;accent-color:#f5a623}
 .res .kp b.g{color:var(--save)}
 .res p{margin:10px 0 0;font-size:14px;color:#dbe3ec}
 .res a{color:var(--y)}
+#usrec{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.4);font-size:14px}
 [hidden]{display:none!important}
 .tip{font-size:13px;color:var(--mut);margin:6px 0 0}
 </style>
@@ -106,8 +107,10 @@ input[type=range]{padding:0;border:0;min-height:32px;accent-color:#f5a623}
 <label>Hora solar: <b id="hv"></b><input id="hr" type="range" min="6" max="20" step="0.5" value="13"></label>
 </div>
 <div class="res" aria-live="polite">
-<div class="kp"><div>Painéis<b id="rn">–</b></div><div>Potência<b id="rk">–</b></div><div>Produção por ano<b id="rp" class="g">–</b></div><div>Do seu consumo<b id="rc">–</b></div></div>
+<div class="kp"><div>Painéis<b id="rn">–</b></div><div>Potência<b id="rk">–</b></div><div>Produção por ano<b id="rp" class="g">–</b></div><div>Consumo coberto<b id="rc">–</b></div></div>
 <p id="rtxt"></p>
+<p id="rec"></p>
+<p><button type="button" id="usrec" style="min-height:40px">Usar o tamanho recomendado</button></p>
 <p><a id="rlink" href="retorno-upac.html">Ver em quantos anos se paga →</a></p>
 <div id="acts"></div>
 <p class="sub" id="cmsg" role="status"></p>
@@ -121,8 +124,11 @@ input[type=range]{padding:0;border:0;min-height:32px;accent-color:#f5a623}
 <p><b>Quantos painéis cabem:</b> em cada água do telhado deixamos 30 cm livres junto às bordas e 2 cm entre painéis, e encaixamos painéis de 1,72 × 1,13 m na vertical. No telhado plano, as filas de suportes ficam afastadas o suficiente para não se fazerem sombra ao meio-dia de 21 de dezembro, quando o sol está mais baixo.</p>
 <p><b>Quanto produz cada água:</b> simulamos a radiação solar hora a hora ao longo de um ano típico na latitude da sua cidade (posição do sol, radiação direta, radiação difusa pelo modelo de Hay-Davies e reflexão do solo). Comparamos cada água com um painel virado a sul na inclinação ideal, e aplicamos essa proporção à produção de referência da região.</p>
 <div class="formula">Produção da água = kWp da água × produção de referência da região × (radiação na água ÷ radiação ideal)</div>
+<p><b>Quanto da energia gasta em casa:</b> usamos os perfis oficiais da E-REDES para 2026, de 15 em 15 minutos ao longo do ano: o perfil doméstico (BTN C) para o consumo e o perfil de microprodução solar (MP) para os painéis. Em cada quarto de hora, a casa usa a energia dos painéis até ao que está a consumir; o resto vai para a rede. Uma casa típica gasta mais ao fim do dia (pico às 20h–21h), quando já não há sol, por isso, sem bateria, os painéis cobrem no máximo cerca de 45% a 50% do consumo, por maiores que sejam.</p>
+<p><b>Tamanho recomendado:</b> comparámos, para consumos de 2000 a 8000 kWh por ano, o ganho a 25 anos de cada número de painéis (1500 € por kWp, luz a subir 2% ao ano, excedente a 0,05 €/kWh, perda de 0,5% por ano nos painéis, taxa de desconto de 3% a 5%). O melhor resultado fica sempre perto de produzir o mesmo que a casa consome num ano (entre 0,7 e 1,4 vezes), cobrindo cerca de 41% a 46% do consumo e pagando-se em 7 a 9 anos.</p>
 <p><b>Melhor inclinação:</b> é a inclinação que, virada a sul, recebe mais radiação ao longo do ano na sua cidade. A produção muda muito pouco perto do ótimo: 10° a mais ou a menos custam menos de 2%. Ferramentas com dados meteorológicos reais, como o PVGIS, indicam por vezes alguns graus a mais.</p>
-<p><b>Limitações:</b> não entram sombras de árvores, chaminés ou prédios vizinhos, nem janelas no telhado. A produção de referência é regional (cerca de 1450 kWh/kWp no norte, 1550 no centro e Lisboa e 1700 no Alentejo e Algarve); para o valor exato da sua morada, use o <a href="https://re.jrc.ec.europa.eu/pvg_tools/pt/" rel="noopener">PVGIS</a> na <a href="paineis-solares.html">calculadora simples</a>. Um instalador deve sempre confirmar a estrutura do telhado.</p>
+<p><b>Limitações:</b> não entram sombras de árvores, chaminés ou prédios vizinhos, nem janelas no telhado. A produção de referência é regional (cerca de 1450 kWh/kWp no norte, 1550 no centro e Lisboa e 1700 no Alentejo e Algarve); para o valor exato da sua morada, use o <a href="https://re.jrc.ec.europa.eu/pvg_tools/pt/" rel="noopener">PVGIS</a> na <a href="paineis-solares.html">calculadora simples</a>. Os perfis da E-REDES representam a média das casas portuguesas: quem está em casa durante o dia, ou tem carro elétrico carregado ao sol, aproveita mais. Um instalador deve sempre confirmar a estrutura do telhado.</p>
+<p><b>Fontes:</b> <a href="https://e-redes.pt/en/consumption-and-loss-profiles" rel="noopener">E-REDES, perfis de consumo e injeção 2026</a>; posição do sol e radiação por modelos de engenharia solar (Erbs, Hay-Davies).</p>
 </article></div></section>
 </main>
 <div class="byline"><span class="av">EM</span><span>Cálculos revistos por Emerson Moura, engenheiro mecânico.</span></div>
@@ -149,6 +155,13 @@ const MES = ["janeiro","fevereiro","março","abril","maio","junho","julho","agos
 const DIRS = ["Norte","Norte-nordeste","Nordeste","Este-nordeste","Este","Este-sudeste","Sudeste","Sul-sudeste","Sul","Sul-sudoeste","Sudoeste","Oeste-sudoeste","Oeste","Oeste-noroeste","Noroeste","Norte-noroeste"];
 const dirName = a => DIRS.at(Math.round(((a % 360) + 360) % 360 / 22.5) % 16);
 const rad = d => d * Math.PI / 180, deg = r => r * 180 / Math.PI;
+
+// ===== Autoconsumo sem bateria (dados oficiais E-REDES 2026) =====
+// Fração do consumo anual coberta na hora pelos painéis, em função de r = produção anual ÷ consumo anual,
+// calculada de 15 em 15 minutos com o perfil doméstico BTN C e o perfil solar MP da E-REDES para 2026.
+const COV = [0,.100,.200,.291,.343,.376,.398,.413,.423,.431,.438,.443,.448,.452,.456,.459,.462,.464,.467,.469,.471,.473,.475,.476,.478,.480,.481,.482,.483,.485,.486,.487,.488,.489,.490,.491,.492,.492,.493,.494,.495];
+function cover(r) { if (r <= 0) return 0; const x = Math.min(r, 4) * 10, i = Math.min(Math.floor(x), 39); return COV.at(i) + (COV.at(i + 1) - COV.at(i)) * (x - i); }
+const REC_RATIO = 1; // produzir cerca do mesmo que se consome por ano: o tamanho com mais ganho a 25 anos (ver metodologia)
 
 // ===== Modelo solar =====
 const KT = [0.50, 0.53, 0.58, 0.60, 0.64, 0.68, 0.71, 0.70, 0.65, 0.58, 0.52, 0.49]; // índice de claridade mensal típico em Portugal
@@ -188,8 +201,8 @@ function optimum(lat) {
 // ===== Estado do formulário =====
 const IDS = ["city","type","L","A","B","tilt","W","stilt","az","pw","cons","mon","hr"];
 const st = persist("eck-3d-v1", IDS);
-let off = {};
-try { off = JSON.parse(localStorage.getItem("eck-3d-off") || "{}"); } catch (e) {}
+let off = {}, needRec = true;
+try { const sv = localStorage.getItem("eck-3d-off"); if (sv !== null) { off = JSON.parse(sv); needRec = false; } } catch (e) {}
 
 // ===== Cena 3D =====
 const view = $("view");
@@ -313,6 +326,7 @@ function build() {
     mk("A", A, 1); if (type === 2) mk("B", B, -1);
   }
   house.rotation.y = rad(90 - azA());
+  if (needRec) { needRec = false; recommend(false); return build(); }
   calc();
 }
 const azA = () => num("az");
@@ -333,6 +347,18 @@ function placeSun() {
   });
 }
 
+// ===== Tamanho recomendado: encher primeiro as águas que mais produzem por painel, até produção ≈ consumo =====
+function recommend(dry) {
+  const [, lat, ref] = CITIES.at(Number($("city").value)), opt = optimum(lat), pw = num("pw") / 1000, goal = num("cons") * 12 * REC_RATIO;
+  const order = faces.map(f => ({ f, per: pw * ref * poa(lat, f.tilt, f.az) / opt.poa })).sort((a, b) => b.per - a.per);
+  let prod = 0, count = 0; const next = {};
+  order.forEach(({ f, per }) => f.slots.forEach((_, i) => {
+    if (per > 0 && prod + per / 2 < goal) { prod += per; count++; } else next[f.key + ":" + i] = 1;
+  }));
+  if (!dry) { off = next; saveOff(); }
+  return count;
+}
+
 // ===== Resultados =====
 let res = {};
 function calc() {
@@ -351,11 +377,15 @@ function calc() {
 <div class="btns"><button type="button" data-fill="${r.f.key}">Encher</button><button type="button" data-clear="${r.f.key}">Tirar todos</button></div></div>`).join("") || `<p class="tip">O telhado é pequeno demais para painéis de 1,72 × 1,13 m.</p>`;
   const tk = tn * pw, cons = num("cons") * 12;
   $("rn").textContent = n(tn); $("rk").textContent = n(tk, 2) + " kWp"; $("rp").textContent = n(tp) + " kWh";
-  $("rc").textContent = cons > 0 ? n(tp / cons * 100) + "%" : "–";
+  const cv = cons > 0 ? cover(tp / cons) : 0, selfk = cv * cons, sur = Math.max(tp - selfk, 0);
+  $("rc").textContent = cons > 0 ? n(cv * 100) + "%" : "–";
   const best = rows.slice().sort((a, b) => b.factor - a.factor)[0];
-  $("rtxt").textContent = tn ? `Área de painéis: ${n(tn * PW * PH, 0)} m². ${rows.length > 1 && best ? `A ${best.f.name} (virada a ${dirName(best.f.az).toLowerCase()}) é a que mais produz por painel.` : ""} Para cobrir cerca de 60% do consumo bastariam ${n(Math.ceil(cons * 0.6 / (ref * (best ? best.factor : 1) * pw) || 0))} painéis bem orientados.` : "Ponha painéis no telhado para ver a produção.";
+  $("rtxt").textContent = tn ? `Área de painéis: ${n(tn * PW * PH, 0)} m². ${rows.length > 1 && best ? `A ${best.f.name} (virada a ${dirName(best.f.az).toLowerCase()}) é a que mais produz por painel.` : ""} ${cons > 0 ? `${n(selfk / tp * 100)}% da produção é gasta em casa na hora; o resto (${n(sur)} kWh) vai para a rede, paga a cerca de 0,05 €/kWh. Sem bateria, nem com o telhado cheio se passa de metade do consumo, porque a casa gasta mais ao fim do dia e à noite.` : ""}` : "Ponha painéis no telhado para ver a produção.";
+  const recN = recommend(true);
+  $("rec").textContent = cons > 0 ? `Tamanho recomendado: ${n(recN)} painéis, para produzir cerca do mesmo que a casa gasta num ano. É o que dá mais ganho em 25 anos sem bateria.` : "";
+  $("usrec").hidden = !(cons > 0) || recN === tn;
   const yld = tk > 0 ? Math.round(tp / tk) : ref;
-  $("rlink").href = `retorno-upac.html?kwp=${(tk || 0).toFixed(2)}&reg=&yld=${yld}&cons=${cons}`;
+  $("rlink").href = `retorno-upac.html?kwp=${(tk || 0).toFixed(2)}&reg=&yld=${yld}&cons=${cons}${tp > 0 && cons > 0 ? `&sc=${Math.max(5, Math.round(selfk / tp * 100))}` : ""}`;
   res = { title: "Painéis solares no meu telhado (3D)", summary: `${n(tn)} painéis (${n(tk, 2)} kWp) em ${cname}: cerca de ${n(tp)} kWh por ano, ${cons > 0 ? n(tp / cons * 100) + "% do consumo" : ""}.`, monthly: null };
   st.save();
 }
@@ -368,11 +398,11 @@ function syncType() {
   $("lA").firstChild.textContent = t === "1" ? "Largura do telhado (m)" : "Largura da água A (m)";
   $("roofinfo").textContent = t === "0" ? "Os suportes ficam virados para a frente da casa e afastados para não se fazerem sombra no inverno." : "A largura de cada água é medida ao longo do telhado, do beiral à cumeeira.";
 }
-document.querySelector(".seg").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; $("type").value = b.dataset.t; off = {}; saveOff(); syncType(); build(); });
+document.querySelector(".seg").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; $("type").value = b.dataset.t; needRec = true; syncType(); build(); });
 const saveOff = () => { try { localStorage.setItem("eck-3d-off", JSON.stringify(off)); } catch (e) {} };
 $("f").addEventListener("input", e => {
   if (["mon", "hr"].includes(e.target.id)) { placeSun(); st.save(); return; }
-  if (["L", "A", "B", "W", "stilt", "tilt"].includes(e.target.id)) { off = {}; saveOff(); }
+  if (["L", "A", "B", "W", "stilt", "tilt"].includes(e.target.id)) needRec = true;
   if (e.target.id === "city") placeSun();
   if (["pw", "cons"].includes(e.target.id)) calc(); else build();
 });
@@ -397,6 +427,7 @@ renderer.domElement.addEventListener("pointerup", e => {
 });
 const orbit = a => { const o = camera.position.clone().sub(controls.target); o.applyAxisAngle(new THREE.Vector3(0, 1, 0), a); camera.position.copy(controls.target).add(o); };
 const zoom = k => { const o = camera.position.clone().sub(controls.target).multiplyScalar(k); if (o.length() > 6 && o.length() < 90) camera.position.copy(controls.target).add(o); };
+$("usrec").onclick = () => { recommend(false); build(); };
 $("zin").onclick = () => zoom(0.8); $("zout").onclick = () => zoom(1.25); $("rl").onclick = () => orbit(0.4); $("rr").onclick = () => orbit(-0.4);
 $("top").onclick = () => { camera.position.set(0.01, 38, 0.01); controls.target.set(0, 0, 0); };
 function resize() { const w = view.clientWidth, h = view.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
