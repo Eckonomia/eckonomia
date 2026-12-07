@@ -46,6 +46,7 @@
 <div class="big" id="tot">0 €</div>
 <p class="verdict" id="verd"></p><p class="breakdown" id="brk"></p>
 <div class="bars" id="bars"></div>
+<p class="sub" id="solar"></p>
 <div id="acts"></div>
 <p class="sub" id="cmsg" role="status"></p>
 </aside>
@@ -99,6 +100,8 @@ function calc() {
   $("tot").textContent = eur(b.total, 0);
   $("verd").textContent = rows.length ? `${n(tk)} kWh por mês. O que mais pesa: ${rows[0].name.toLowerCase()}, ${eur(rows[0].k * perKwh)} por mês.` : "Adicione um aparelho.";
   $("brk").textContent = `Energia ${eur(b.energy)} · potência ${eur(b.pot)} · taxas ${eur(b.taxes)} · IVA ${eur(b.iva)}. Mesmo sem consumo pagaria ${eur(fixed)}/mês.`;
+  const tkr = Math.round(tk);
+  $("solar").innerHTML = tk > 0 ? `Com este consumo: <a href="paineis-solares.html?kwh=${tkr}" style="color:var(--y)">quantos painéis solares preciso</a> · <a href="telhado-3d.html?cons=${tkr}&mode=0" style="color:var(--y)">ver no meu telhado em 3D</a> · <a href="retorno-upac.html?cons=${tkr * 12}" style="color:var(--y)">em quantos anos se pagam</a>` : "";
   res = {title: "Consumo de aparelhos", summary: `Consumo estimado de ${n(tk)} kWh/mês: fatura de cerca de ${eur(b.total, 0)}/mês. O que mais pesa: ${rows[0] ? rows[0].name.toLowerCase() : "-"}.`, monthly: null};
   try { localStorage.setItem("eck-ap-v1", JSON.stringify(items)); localStorage.setItem("eck-ap-c", JSON.stringify({pr: $("pr").value, kva: $("kva").value, num: $("numerosa").checked})); } catch (e) {}
 }

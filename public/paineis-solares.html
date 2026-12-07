@@ -34,7 +34,7 @@
 <label class="full">Região<select id="reg"><option value="1450">Norte e litoral norte (≈ 1450 kWh/kWp por ano)</option><option value="1550" selected>Centro e Lisboa (≈ 1550 kWh/kWp por ano)</option><option value="1700">Alentejo e Algarve (≈ 1700 kWh/kWp por ano)</option><option value="">Valor exato da minha morada (PVGIS)</option></select></label>
 <label class="full" id="yldl" hidden>Produção por kWp da sua morada (kWh/ano)<input id="yld" type="number" inputmode="decimal" min="500" step="10" value="1550"></label>
 <label class="full">Orientação do telhado<select id="ori"><option value="1">Sul</option><option value="0.95">Sudeste ou sudoeste</option><option value="0.85">Este ou oeste</option></select></label>
-<label class="full">Parte do consumo a cobrir com solar (%)<input id="cov" type="number" inputmode="decimal" min="10" max="100" step="5" value="60"></label>
+<label class="full">Produção face ao consumo anual (%)<input id="cov" type="number" inputmode="decimal" min="10" max="300" step="5" value="100"></label>
 </div><p class="note">O consumo em kWh aparece na fatura da luz. Faça a média de vários meses: o inverno costuma gastar mais.</p></fieldset>
 <details class="adv"><summary>Opções avançadas</summary><fieldset><legend><i style="background:var(--sun)"></i>Equipamento</legend><div class="g">
 <label>Potência de cada painel (W)<input id="pw" type="number" inputmode="decimal" min="100" step="5" value="450"></label>
@@ -55,11 +55,11 @@
 <section class="band" style="padding-top:0"><div class="wrap"><article>
 <h2>Como calculamos</h2>
 <p>Primeiro, a energia que quer produzir por ano. Depois, quantos kWp são precisos para a produzir na sua região.</p>
-<div class="formula">Potência (kWp) = consumo anual × parte a cobrir ÷ (produção por kWp da região × fator de orientação)</div>
-<div class="formula">Nº de painéis = potência × 1000 ÷ potência de um painel, arredondado para cima</div>
+<div class="formula">Potência (kWp) = consumo anual × produção desejada (%) ÷ (produção por kWp da região × fator de orientação)</div>
+<div class="formula">Nº de painéis = potência × 1000 ÷ potência de um painel, arredondado ao mais próximo</div>
 <p>Se escolher <b>valor exato da minha morada</b>, introduza a produção anual de 1 kWp que o <a href="https://re.jrc.ec.europa.eu/pvg_tools/en/" rel="noopener">PVGIS</a> indica para a sua casa; nesse caso o fator de orientação já vem incluído no PVGIS se lá indicar a orientação do telhado.</p>
 <p>A <b>produção por kWp</b> é quanta energia um sistema de 1 kWp, virado a sul e bem inclinado, produz num ano. Já inclui as perdas normais de cabos, inversor e temperatura.</p>
-<p><b>Porquê cobrir só 60% e não 100%?</b> Os painéis produzem de dia e a maior parte das casas gasta mais à noite. Sem bateria, o excedente vai para a rede a um preço baixo. Um sistema do tamanho de 100% do consumo produz muito excedente e demora mais a pagar-se.</p>
+<p><b>Porquê produzir cerca de 100% do consumo?</b> Com os perfis oficiais da E-REDES (consumo de uma casa típica e produção solar, de 15 em 15 minutos), comparámos o ganho a 25 anos de cada tamanho de instalação sem bateria. O melhor fica perto de produzir o mesmo que a casa consome num ano. Mesmo assim, a casa só aproveita na hora cerca de 44% do seu consumo, porque gasta mais ao fim do dia; o resto da produção vai para a rede a um preço baixo. Produzir mais do que isso quase não aumenta a parte coberta.</p>
 <p>A <b>área</b> considera painéis de cerca de 21% de eficiência, ou seja, cerca de 2,1 m² por painel de 450 W, sem contar os espaços entre filas.</p>
 <h2>Valores de referência</h2>
 <table class="stack"><thead><tr><th>Item</th><th class="n">Valor</th><th>Fonte</th></tr></thead><tbody>
@@ -78,21 +78,23 @@
 <div class="byline"><span class="av">EM</span><span>Cálculos revistos por Emerson Moura, engenheiro mecânico.</span></div>
 <footer class="band"><div class="wrap"><p>Estimativa informativa, não substitui o projeto de um instalador. <a href="metodologia.html">Metodologia e fontes</a> · <a href="sobre.html">Sobre</a> · <a href="privacidade.html">Privacidade</a></p></div></footer>
 <script src="common.js"></script>
+<script src="solar.js"></script>
 <script>
 {
 const {$, num, eur, n, persist, actions} = K;
 const IDS = ["kwh","reg","yld","ori","cov","pw","ck"];
-const st = persist("eck-pv-v1", IDS);
+const st = persist("eck-pv-v2", IDS);
 let res = {};
 function calc() {
   const custom = !$("reg").value; $("yldl").hidden = !custom;
   const annual = num("kwh") * 12, yld = (custom ? num("yld") : num("reg")) * (custom ? 1 : num("ori"));
   const kwpNeed = yld > 0 ? annual * num("cov") / 100 / yld : 0;
   const pw = Math.max(num("pw"), 1);
-  const np = Math.max(Math.ceil(kwpNeed * 1000 / pw), 0);
+  const np = kwpNeed > 0 ? Math.max(Math.round(kwpNeed * 1000 / pw), 1) : 0; // arredondado ao painel mais próximo, como no Telhado em 3D
   const kwp = np * pw / 1000, prod = kwp * yld, area = np * pw / 210;
   $("np").textContent = n(np);
-  $("verd").textContent = `${n(kwp, 2)} kWp instalados (${n(np)} × ${n(pw)} W). Cobrem cerca de ${n(annual > 0 ? prod / annual * 100 : 0)}% do seu consumo anual.`;
+  const covered = annual > 0 ? window.SOLAR.cover(prod / annual) : 0;
+  $("verd").textContent = `${n(kwp, 2)} kWp instalados (${n(np)} × ${n(pw)} W). Produzem ${n(annual > 0 ? prod / annual * 100 : 0)}% do que consome num ano; sem bateria, cerca de ${n(covered * 100)}% do seu consumo fica coberto na hora (perfil E-REDES) e o resto da produção vai para a rede.`;
   $("pan").innerHTML = "<span></span>".repeat(Math.min(np, 60));
   $("prod").textContent = n(prod) + " kWh"; $("area").textContent = n(area, 0) + " m²"; $("cost").textContent = eur(kwp * num("ck"), 0);
   res = {title: "Quantos painéis solares preciso", summary: `Para ${n(num("kwh"))} kWh/mês: ${n(np)} painéis de ${n(pw)} W (${n(kwp, 2)} kWp), cerca de ${n(prod)} kWh/ano e custo de referência de ${eur(kwp * num("ck"), 0)}.`, monthly: null};

@@ -115,10 +115,10 @@ $("when").textContent = `Semana de ${dia(last.d)} de ${last.d.slice(0, 4)}${last
 const FUELS = [["die", "Gasóleo simples"], ["gas", "Gasolina 95 simples"], ["gpl", "GPL Auto"]];
 $("fuels").innerHTML = FUELS.map(([k, name]) => {
   const w = lastOf(k), pw = prevOf(k);
-  return `<div class="fuel"><h3>${name}</h3><div class="p">${p3(w[k])} <small>€/l${w.est ? " (estimativa)" : ""}</small></div><div class="chg">${chg(w[k], pw && pw[k])} face a ${dia(pw.d)}</div><div class="chg">Há um ano: ${p3(YEAR_AGO[k])} €/l</div></div>`;
+  return `<div class="fuel"><h3>${name}</h3><div class="p">${p3(w[k])} <small>€/l${w.est ? " (estimativa)" : ""}</small></div><div class="chg">${chg(w[k], pw && pw[k])} face a ${dia(pw.d)}</div><div class="chg">Em ${dia(YEAR_AGO.d)} de ${YEAR_AGO.d.slice(0, 4)}: ${p3(YEAR_AGO[k])} €/l</div></div>`;
 }).join("");
 const yo = k => ((last[k] / YEAR_AGO[k] - 1) * 100);
-$("yoy").textContent = `Face a há um ano, o gasóleo está ${n(yo("die"), 1)}% mais caro e a gasolina 95 ${n(yo("gas"), 1)}% mais cara.`;
+$("yoy").textContent = `Face a ${dia(YEAR_AGO.d)} de ${YEAR_AGO.d.slice(0, 4)}, o gasóleo está ${n(yo("die"), 1)}% mais caro e a gasolina 95 ${n(yo("gas"), 1)}% mais cara.`;
 if (!FORECAST || FORECAST.to <= last.d) { $("fc").innerHTML = `<h3 style="margin-top:0">Previsão para a próxima semana</h3><p class="note" style="margin:0">A previsão do ACP é publicada à sexta-feira e aparece aqui assim que sair.</p>`; } else {
 const fd = (FORECAST.die - last.die) * 100, fg = (FORECAST.gas - last.gas) * 100;
 $("fc").innerHTML = `<h3 style="margin-top:0">Previsão para ${dia(FORECAST.from)} a ${dia(FORECAST.to)}</h3>

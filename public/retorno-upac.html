@@ -39,9 +39,9 @@
 <fieldset><legend><i style="background:var(--sun)"></i>Instalação</legend><div class="g">
 <label>Produção por kWp (kWh/ano)<input id="yld" type="number" inputmode="decimal" min="500" step="10" value="1550"></label>
 <label>Custo instalado (€/kWp)<input id="ck" type="number" inputmode="decimal" min="0" step="50" value="1500"></label>
-<label class="full">Parte da produção gasta na hora, sem bateria (%)<input id="sc" type="number" inputmode="decimal" min="5" max="100" step="5" value="45"></label>
+<label class="full">Parte da produção gasta em casa, sem bateria (%)<input id="sc" type="number" inputmode="decimal" min="5" max="100" step="1" value="" placeholder="automático (perfil E-REDES)"></label>
 <label>Custo da bateria (€/kWh)<input id="bc" type="number" inputmode="decimal" min="0" step="25" value="600"></label>
-</div><p class="note">Para o valor exato da sua morada, abra o <a href="https://re.jrc.ec.europa.eu/pvg_tools/en/" rel="noopener">PVGIS da Comissão Europeia</a>, marque a casa no mapa e copie a "Produção anual" de um sistema de 1 kWp. O custo da bateria é uma estimativa: troque pelo do orçamento.</p></fieldset>
+</div><p class="note">Para o valor exato da sua morada, abra o <a href="https://re.jrc.ec.europa.eu/pvg_tools/en/" rel="noopener">PVGIS da Comissão Europeia</a>, marque a casa no mapa e copie a "Produção anual" de um sistema de 1 kWp. O custo da bateria é uma estimativa: troque pelo do orçamento. Deixe a parte gasta em casa vazia para a calcularmos com os perfis oficiais da E-REDES; preencha-a só se conhecer o valor da sua casa.</p></fieldset>
 <fieldset><legend>Contrato e preços</legend><div class="g">
 <label>Preço do kWh sem IVA (€)<input id="pr" type="number" inputmode="decimal" min="0" step="0.0001" value="0.1711"></label>
 <label>Potência contratada<select id="kva"><option>3.45</option><option>4.6</option><option>5.75</option><option selected>6.9</option><option>10.35</option><option>13.8</option></select></label>
@@ -67,16 +67,16 @@
 <div class="formula">Produção do ano = kWp × produção da região × (1 − 0,5%)<sup>ano − 1</sup></div>
 <div class="formula">Poupança do mês = fatura sem painéis − fatura com painéis + excedente × preço de venda</div>
 <p>Cada kWh produzido e gasto em casa poupa o preço da energia com IVA e imposto de consumo. Como a energia poupada sai primeiro dos kWh mais caros do mês (os que pagam IVA a 23%, acima dos 200 kWh), calculamos a fatura completa de cada mês com e sem painéis, em vez de usar um preço médio.</p>
-<p><b>Sem bateria</b>, só se aproveita diretamente a parte da produção gasta na hora, normalmente 30 a 50% numa casa onde ninguém está durante o dia. O resto vai para a rede a um preço baixo.</p>
-<p><b>Com bateria</b>, o excedente do dia carrega a bateria e é gasto à noite. Fazemos a conta mês a mês, porque no inverno há pouco excedente. Consideramos no máximo um ciclo completo por dia e 90% de rendimento na carga e descarga:</p>
-<div class="formula">Energia extra da bateria no mês = o menor de: capacidade × dias do mês · excedente do mês × 90% · consumo do mês que ainda falta cobrir</div>
+<p><b>Sem bateria</b>, só se aproveita diretamente a energia gasta à mesma hora em que é produzida. Calculamos essa parte com os perfis oficiais da E-REDES para 2026, de 15 em 15 minutos: o consumo de uma casa típica (perfil doméstico BTN C) e a produção solar (perfil MP). Como a casa gasta mais ao fim do dia, mesmo com muitos painéis a parte coberta fica abaixo de metade do consumo. O resto vai para a rede a um preço baixo.</p>
+<p><b>Com bateria</b>, repetimos a simulação de 15 em 15 minutos com a bateria a guardar o excedente e a devolvê-lo quando a casa precisa (90% de rendimento, potência até metade da capacidade por hora). É o mesmo modelo da ferramenta <a href="telhado-3d.html">Telhado em 3D</a>. Como o perfil é a média de muitas casas, o ganho da bateria é um valor máximo.</p>
 <p>A produção é repartida pelos meses com um perfil típico de Portugal: cerca de 4,5% do total anual em dezembro e 11,5% em julho.</p>
-<p>O <b>retorno</b> é o primeiro ano em que a poupança acumulada iguala o investimento. Não incluímos a troca do inversor (normalmente aos 10 a 15 anos) nem a da bateria, por isso o ganho real em 25 anos é um pouco menor, sobretudo com bateria.</p>
+<p>O <b>retorno</b> é o primeiro ano em que a poupança acumulada iguala o investimento. Com bateria, contamos uma troca ao fim de 12 anos, a 60% do preço atual. Não incluímos a troca do inversor (normalmente aos 10 a 15 anos), por isso o ganho real em 25 anos é um pouco menor.</p>
 <h2>Valores de referência</h2>
 <table class="stack"><thead><tr><th>Item</th><th class="n">Valor</th><th>Fonte</th></tr></thead><tbody>
 <tr><td>Preço da luz, tarifa simples</td><td class="n">≈ 0,21 €/kWh</td><td>Tarifa transitória ERSE com IVA a 23%</td></tr>
 <tr><td>Venda do excedente</td><td class="n">≈ 0,05 €/kWh</td><td>Indexado ao mercado ibérico (OMIE), menos a margem do comprador</td></tr>
 <tr><td>Produção por kWp</td><td class="n">1450 a 1700 kWh/ano</td><td>Valores de referência por região, orientação sul</td></tr>
+<tr><td>Energia gasta em casa</td><td class="n">Perfis de 15 min</td><td><a href="https://e-redes.pt/en/consumption-and-loss-profiles" rel="noopener">E-REDES, perfis de consumo e injeção 2026</a></td></tr>
 <tr><td>Degradação dos painéis</td><td class="n">0,5%/ano</td><td>Valor típico das garantias de fabricante</td></tr>
 <tr><td>Custo da bateria</td><td class="n">≈ 600 €/kWh</td><td>Estimativa; confirme com orçamento</td></tr>
 </tbody></table>
@@ -88,33 +88,42 @@
 <div class="byline"><span class="av">EM</span><span>Cálculos revistos por Emerson Moura, engenheiro mecânico.</span></div>
 <footer class="band"><div class="wrap"><p>Estimativa informativa, não substitui o estudo de um instalador. <a href="metodologia.html">Metodologia e fontes</a> · <a href="sobre.html">Sobre</a> · <a href="privacidade.html">Privacidade</a></p></div></footer>
 <script src="common.js"></script>
+<script src="solar.js"></script>
 <script>
 {
 const {$, num, eur, n, persist, actions, bill} = K;
 const IDS = ["kwp","cons","reg","bk","yld","ck","sc","bc","pr","kva","fe","inf"];
-const st = persist("eck-upac-v2", IDS);
+const st = persist("eck-upac-v3", IDS);
+const { cover, coverBat } = window.SOLAR;
 let res = {}, series = [[], []];
 // Distribuição mensal aproximada da produção solar em Portugal (soma = 1)
 const MON = [0.055, 0.065, 0.085, 0.09, 0.105, 0.11, 0.115, 0.11, 0.09, 0.075, 0.055, 0.045];
 const DAYS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+// Autoconsumo e bateria pelo mesmo modelo do «Telhado em 3D»: perfis oficiais E-REDES de 15 em 15 minutos (solar.js).
+// A bateria (capacidade útil) é trocada ao fim de 12 anos, a 60% do preço atual.
 function sim(withBat) {
-  const kwp = num("kwp"), y0 = num("yld"), cons = num("cons"), share = num("sc") / 100, kva = Number($("kva").value);
-  const inv = kwp * num("ck") + (withBat ? num("bk") * num("bc") : 0);
+  const kwp = num("kwp"), y0 = num("yld"), cons = num("cons"), kva = Number($("kva").value), bk = withBat ? num("bk") : 0;
+  const manual = $("sc").value.trim() !== "" ? num("sc") / 100 : null;
+  const inv = kwp * num("ck") + bk * num("bc");
   let cum = -inv, pay = null, first = 0, selfsuf = 0; const pts = [cum];
   for (let t = 1; t <= 25; t++) {
-    const prod = kwp * y0 * Math.pow(0.995, t - 1);
+    const prod = kwp * y0 * Math.pow(0.995, t - 1), r = cons > 0 ? prod / cons : 0;
     const price = num("pr") * Math.pow(1 + num("inf") / 100, t - 1);
+    // Energia anual gasta em casa: direta (sem bateria) e vinda da bateria
+    const direct = Math.min(manual != null ? prod * manual : cover(r) * cons, cons, prod);
+    const viaBat = bk > 0 && cons > 0 ? Math.max(coverBat(r, bk / (cons / 365)) * cons - cover(r) * cons, 0) : 0;
+    const totalSur = Math.max(prod - direct, 0);
     let sc = 0, sur = 0, bat = 0, save = 0;
     MON.forEach((fr, m) => {
-      const pm = prod * fr, cm = cons * DAYS[m] / 365, s = Math.min(pm * share, cm); let u = pm - s, b = 0;
-      if (withBat) { b = Math.max(0, Math.min(num("bk") * DAYS[m], u * 0.9, cm - s)); u -= b / 0.9; }
+      const pm = prod * fr, cm = cons * DAYS[m] / 365, s = Math.min(prod > 0 ? pm * direct / prod : 0, cm), u0 = pm - s;
+      const b = Math.min(totalSur > 0 ? viaBat * u0 / totalSur : 0, cm - s, u0 * 0.9), u = u0 - b / 0.9;
       const o = {price, kva, days: DAYS[m]};
       save += bill({...o, kwh: cm}).total - bill({...o, kwh: cm - s - b}).total + u * num("fe");
       sc += s; sur += u; bat += b;
     });
     if (t === 1) { first = save; selfsuf = cons > 0 ? (sc + bat) / cons : 0; }
-    const prev = cum; cum += save; pts.push(cum);
-    if (pay === null && cum >= 0) pay = t - 1 + (save > 0 ? -prev / save : 0);
+    const prev = cum; cum += save - (bk > 0 && t === 12 ? bk * num("bc") * 0.6 : 0); pts.push(cum);
+    if (pay === null && cum >= 0) pay = t - 1 + (cum - prev > 0 ? -prev / (cum - prev) : 0);
   }
   return {inv, pay, first, gain: cum, selfsuf, pts};
 }
