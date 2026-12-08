@@ -117,6 +117,16 @@ window.K = (() => {
     doc.save(`eckonomia-${slug}-${new Date().toISOString().slice(0, 10)}.pdf`);
   }
 
+  // ===== Contador de utilização: sem cookies, sem identificadores; só página e ação =====
+  const page = () => (location.pathname.replace(/^\/|\.html$/g, "").replace(/\/index$/, "").replace(/\/$/, "") || "index").slice(0, 100);
+  const sent = new Set();
+  function track(a, once) {
+    if (once && sent.has(a)) return; sent.add(a);
+    try { if (location.protocol === "https:") navigator.sendBeacon("/api/evento", JSON.stringify({ p: page(), a })); } catch (e) {}
+  }
+  // «uso»: a primeira vez que alguém mexe num campo da calculadora nesta visita
+  document.addEventListener("input", e => { if (e.target.closest && e.target.closest("form, [data-pdf-form]")) track("uso", true); }, true);
+
   function actions(st, get) {
     const box = $("acts"); if (!box) return;
     box.innerHTML = `<button type="button" class="pri" data-a="save">Guardar em A minha poupança</button><button type="button" data-a="pdf">Descarregar PDF</button><button type="button" data-a="share">Partilhar</button><button type="button" data-a="reset">Repor valores</button>`;
@@ -124,6 +134,7 @@ window.K = (() => {
     box.addEventListener("click", async e => {
       const a = e.target.closest("button")?.dataset.a; if (!a) return;
       const r = get(), url = st.link();
+      track({ save: "guardar", pdf: "pdf", share: "partilhar", reset: "repor" }[a] || "uso");
       if (a === "reset") { st.reset(); document.querySelector("form")?.dispatchEvent(new Event("input", { bubbles: true })); msg.textContent = "Valores de referência repostos."; }
       if (a === "save") {
         try {
@@ -145,7 +156,7 @@ window.K = (() => {
       }
     });
   }
-  return { $, num, eur, n, esc, bars, persist, copy, actions, TAR, REF, bill, extraCost };
+  return { $, num, eur, n, esc, bars, persist, copy, actions, track, TAR, REF, bill, extraCost };
 })();
 // Rótulos das tabelas empilhadas no telemóvel
 (() => { const f = () => { for (const c of document.querySelectorAll('.stack td:not([data-l])')) { let i = 0, p = c; while (p = p.previousElementSibling) i += p.colSpan; c.dataset.l = c.closest('table').rows[0].cells[i]?.textContent || ''; } }; if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', f); else f(); })();

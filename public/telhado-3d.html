@@ -537,7 +537,7 @@ async function readBill(file) {
       $("cands").innerHTML = found.kwh.length > 1 ? `<span class="tip" style="width:100%;margin:0">Valores em kWh encontrados; toque no consumo deste período se não for ${n(found.best)}:</span>` + found.kwh.map(v => `<button type="button" data-k="${v}">${n(v)} kWh</button>`).join("") : "";
       msg.textContent = `Encontrámos ${n(found.best)} kWh${found.days ? ` em ${found.days} dias` : ""}${found.kva ? `, potência ${found.kva} kVA` : ""}. Confirme os valores em baixo.`;
     } else msg.textContent = "Não encontrámos o consumo nesta fatura. Se for uma fotografia, tente com boa luz, a direito e só com a parte dos consumos. Também pode escrever os valores em baixo: estão na secção de consumos da fatura.";
-    st.save(); if (found.kwh.length) autofill(); else calc();
+    K.track("fatura"); st.save(); if (found.kwh.length) autofill(); else calc();
   } catch (err) { msg.textContent = "Não foi possível ler este ficheiro. Escreva os valores da fatura em baixo."; }
 }
 $("cands").addEventListener("click", e => { const b = e.target.closest("[data-k]"); if (b) { $("fk").value = b.dataset.k; recommend(false); build(); } });
