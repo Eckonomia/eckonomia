@@ -6,8 +6,5 @@
     "directory": "./public",
     "binding": "ASSETS",
     "not_found_handling": "404-page"
-  },
-  "analytics_engine_datasets": [
-    { "binding": "EVENTOS", "dataset": "eckonomia_eventos" }
-  ]
+  }
 }
