@@ -3,7 +3,7 @@
 import asyncio, sys
 from playwright.async_api import async_playwright
 BASE = "http://localhost:8765/"
-PAGES = ["index", "combustiveis", "carro-eletrico", "consumo-aparelhos", "tarifa-bi-horaria", "paineis-solares", "retorno-upac", "telhado-3d", "minha-poupanca", "metodologia", "sobre", "privacidade"]
+PAGES = ["index", "combustiveis", "carro-eletrico", "consumo-aparelhos", "tarifa-bi-horaria", "paineis-solares", "retorno-upac", "telhado-3d", "minha-poupanca", "metodologia", "sobre", "privacidade", "guias/index", "guias/quantos-paineis-solares", "guias/bateria-solar-vale-a-pena", "guias/tarifa-simples-ou-bi-horaria"]
 # (página, seletor, texto esperado contido)
 CHECKS = [
   ("carro-eletrico", "#save", "€"),
