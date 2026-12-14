@@ -13,7 +13,7 @@ CHECKS = [
   ("telhado-3d", "#rc", "44%"),
   ("consumo-aparelhos", "#solar", "painéis"),
   ("retorno-upac", "#pb", "8,9 anos"),
-  ("combustiveis", "#fuels", "1,994"),
+  ("combustiveis", "#fuels", "1,900"),
 ]
 async def main():
     fails = []
