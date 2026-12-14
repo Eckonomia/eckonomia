@@ -6,10 +6,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Painéis solares no seu telhado em 3D</title>
 <meta name="description" content="Desenhe o seu telhado em 3D, oriente a casa em relação ao sol e veja quantos painéis solares cabem, quanto produzem e qual a melhor inclinação para a sua cidade.">
-<link rel="canonical" href="https://eckonomia.pt/telhado-3d.html">
+<link rel="canonical" href="https://eckonomia.pt/telhado-3d">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Eckonomia"><meta property="og:locale" content="pt_PT">
 <meta property="og:title" content="Painéis solares no seu telhado em 3D"><meta property="og:description" content="Desenhe o telhado, oriente a casa e veja quantos painéis cabem e quanto produzem.">
-<meta property="og:url" content="https://eckonomia.pt/telhado-3d.html"><meta property="og:image" content="https://eckonomia.pt/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:url" content="https://eckonomia.pt/telhado-3d"><meta property="og:image" content="https://eckonomia.pt/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -60,7 +60,7 @@ input[type=range]{padding:0;border:0;min-height:32px;accent-color:#f5a623}
 </style>
 </head>
 <body>
-<nav class="top"><div class="wrap"><a class="logo" href="index.html">Eck<b>o</b>nomia</a><a href="guias/">Guias</a><a href="combustiveis.html">Combustíveis</a><a href="carro-eletrico.html">Carro elétrico</a><a href="paineis-solares.html">Painéis solares</a><a href="retorno-upac.html">Retorno UPAC</a><a href="consumo-aparelhos.html">Aparelhos</a><a href="tarifa-bi-horaria.html">Bi-horária</a><a href="minha-poupanca.html">A minha poupança</a></div></nav>
+<nav class="top"><div class="wrap"><a class="logo" href="./">Eck<b>o</b>nomia</a><a href="guias/">Guias</a><a href="combustiveis">Combustíveis</a><a href="carro-eletrico">Carro elétrico</a><a href="paineis-solares">Painéis solares</a><a href="retorno-upac">Retorno UPAC</a><a href="consumo-aparelhos">Aparelhos</a><a href="tarifa-bi-horaria">Bi-horária</a><a href="minha-poupanca">A minha poupança</a></div></nav>
 <header class="band" style="padding-bottom:20px"><div class="wrap">
 <h1>Os painéis solares no seu telhado, em 3D</h1>
 <p class="lede">Desenhe o telhado, rode a casa em relação ao sol e veja quantos painéis cabem, quanto produz cada lado e qual a melhor inclinação para a sua cidade.</p>
@@ -149,7 +149,7 @@ input[type=range]{padding:0;border:0;min-height:32px;accent-color:#f5a623}
 <p id="rtxt"></p>
 <p id="rec"></p>
 <p><button type="button" id="usrec" style="min-height:40px">Usar o tamanho recomendado</button></p>
-<p><a id="rlink" href="retorno-upac.html">Ver em quantos anos se paga →</a></p>
+<p><a id="rlink" href="retorno-upac">Ver em quantos anos se paga →</a></p>
 <div id="acts"></div>
 <p class="sub" id="cmsg" role="status"></p>
 </div>
@@ -168,12 +168,12 @@ input[type=range]{padding:0;border:0;min-height:32px;accent-color:#f5a623}
 <p><b>Baterias:</b> repetimos a simulação de 15 em 15 minutos com a bateria a guardar a energia que sobra e a devolvê-la quando a casa precisa (90% de rendimento, 90% da capacidade utilizável, potência até metade da capacidade por hora). Como o perfil da E-REDES é a média de muitas casas, a cobertura com bateria é um valor máximo: picos de consumo e dias seguidos de chuva numa casa real fazem-na baixar.</p>
 <p><b>Recomendação de painéis e baterias:</b> a ferramenta experimenta cada número de painéis (começando pelas águas que mais produzem) com 0 a 4 baterias e escolhe a combinação com mais ganho em 25 anos, em valor atual: luz a 0,1711 €/kWh mais IVA a subir 2% por ano, excedente a 0,05 €/kWh, painéis a 1500 € por kWp a perder 0,5% por ano, taxa de desconto de 4% e uma troca de bateria ao fim de 12 anos. Como a simulação com bateria é otimista, a bateria só é recomendada quando o ganho extra passa 20% do seu preço. Tudo continua editável.</p>
 <p><b>Melhor inclinação:</b> é a inclinação que, virada a sul, recebe mais radiação ao longo do ano na sua cidade. A produção muda muito pouco perto do ótimo: 10° a mais ou a menos custam menos de 2%. Ferramentas com dados meteorológicos reais, como o PVGIS, indicam por vezes alguns graus a mais.</p>
-<p><b>Limitações:</b> não entram sombras de árvores, chaminés ou prédios vizinhos, nem janelas no telhado. A produção de referência é regional (cerca de 1450 kWh/kWp no norte, 1550 no centro e Lisboa e 1700 no Alentejo e Algarve); para o valor exato da sua morada, use o <a href="https://re.jrc.ec.europa.eu/pvg_tools/en/" rel="noopener">PVGIS</a> na <a href="paineis-solares.html">calculadora simples</a>. Os perfis da E-REDES representam a média das casas portuguesas: quem está em casa durante o dia, ou tem carro elétrico carregado ao sol, aproveita mais. Um instalador deve sempre confirmar a estrutura do telhado.</p>
+<p><b>Limitações:</b> não entram sombras de árvores, chaminés ou prédios vizinhos, nem janelas no telhado. A produção de referência é regional (cerca de 1450 kWh/kWp no norte, 1550 no centro e Lisboa e 1700 no Alentejo e Algarve); para o valor exato da sua morada, use o <a href="https://re.jrc.ec.europa.eu/pvg_tools/en/" rel="noopener">PVGIS</a> na <a href="paineis-solares">calculadora simples</a>. Os perfis da E-REDES representam a média das casas portuguesas: quem está em casa durante o dia, ou tem carro elétrico carregado ao sol, aproveita mais. Um instalador deve sempre confirmar a estrutura do telhado.</p>
 <p><b>Fontes:</b> <a href="https://e-redes.pt/en/consumption-and-loss-profiles" rel="noopener">E-REDES, perfis de consumo e injeção 2026</a>; posição do sol e radiação por modelos de engenharia solar (Erbs, Hay-Davies).</p>
 </article></div></section>
 </main>
 <div class="byline"><span class="av">EM</span><span>Cálculos revistos por Emerson Moura, engenheiro mecânico.</span></div>
-<footer class="band"><div class="wrap"><p>Estimativa informativa, não substitui o projeto de um instalador. <a href="metodologia.html">Metodologia e fontes</a> · <a href="sobre.html">Sobre</a> · <a href="privacidade.html">Privacidade</a></p></div></footer>
+<footer class="band"><div class="wrap"><p>Estimativa informativa, não substitui o projeto de um instalador. <a href="metodologia">Metodologia e fontes</a> · <a href="sobre">Sobre</a> · <a href="privacidade">Privacidade</a></p></div></footer>
 
 <script src="common.js"></script>
 <script src="solar.js"></script>
@@ -466,7 +466,7 @@ function calc() {
   $("rec").textContent = cons > 0 ? `Recomendado para o seu consumo: ${n(recN)} painéis de ${n(num("pw"))} W${recB ? ` e ${n(recB)} ${recB > 1 ? "baterias" : "bateria"} de ${n(num("bcap"), 1)} kWh` : ", sem bateria"}. É a combinação com mais ganho em 25 anos${recB ? "" : `; com baterias a ${n(num("bpr"))} €/kWh ainda não compensa com segurança`}.` : "";
   $("usrec").hidden = !(cons > 0) || (recN === tn && recB === Math.round(num("nb")));
   const yld = tk > 0 ? Math.round(tp / tk) : ref;
-  $("rlink").href = `retorno-upac.html?kwp=${(tk || 0).toFixed(2)}&reg=&yld=${yld}&cons=${Math.round(cons)}${cap > 0 ? `&bk=${use.toFixed(1)}` : ""}`;
+  $("rlink").href = `retorno-upac?kwp=${(tk || 0).toFixed(2)}&reg=&yld=${yld}&cons=${Math.round(cons)}${cap > 0 ? `&bk=${use.toFixed(1)}` : ""}`;
   res = { title: "Painéis solares no meu telhado (3D)", summary: `${n(tn)} painéis (${n(tk, 2)} kWp) em ${cname}: cerca de ${n(tp)} kWh por ano, ${cons > 0 ? "cobre " + n(cv * 100) + "% do consumo" : ""}${cap > 0 ? `, com ${n(cap, 1)} kWh de bateria` : ""}.`, monthly: null };
   st.save();
 }

@@ -110,7 +110,7 @@ window.K = (() => {
     head("Rever ou alterar esta simulação");
     para("Abra este endereço para voltar a ver a simulação com os mesmos valores:", 10, grey);
     doc.setTextColor(...navy); doc.setFontSize(9); const ul = doc.splitTextToSize(url, CW); need(ul.length * 4); doc.textWithLink(ul[0], M, y + 3, { url }); if (ul.length > 1) doc.text(ul.slice(1), M, y + 7); y += ul.length * 4 + 2;
-    para("Estimativa informativa com base nas tarifas e nos dados públicos indicados em eckonomia.pt/metodologia.html. Não substitui uma proposta de um instalador ou do seu comercializador.", 8.5, grey);
+    para("Estimativa informativa com base nas tarifas e nos dados públicos indicados em eckonomia.pt/metodologia. Não substitui uma proposta de um instalador ou do seu comercializador.", 8.5, grey);
     const pages = doc.getNumberOfPages();
     for (let i = 1; i <= pages; i++) { doc.setPage(i); doc.setFontSize(8); doc.setTextColor(...grey); doc.setFont("helvetica", "normal"); doc.text("eckonomia.pt", M, 290); doc.text(`${i} / ${pages}`, W - M, 290, { align: "right" }); }
     const slug = (location.pathname.split("/").pop() || "simulacao").replace(/\.html$/, "") || "simulacao";
@@ -141,7 +141,7 @@ window.K = (() => {
           const list = JSON.parse(localStorage.getItem("eck-saved") || "[]");
           list.unshift({ t: new Date().toLocaleDateString("pt-PT"), page: document.title, title: r.title, summary: r.summary, monthly: r.monthly, url });
           localStorage.setItem("eck-saved", JSON.stringify(list.slice(0, 30)));
-          msg.innerHTML = `Guardado. <a href="minha-poupanca.html" style="color:var(--y)">Ver A minha poupança →</a>`;
+          msg.innerHTML = `Guardado. <a href="minha-poupanca" style="color:var(--y)">Ver A minha poupança →</a>`;
         } catch (err) { msg.textContent = "Não foi possível guardar neste navegador."; }
       }
       if (a === "pdf") {
