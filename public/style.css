@@ -76,3 +76,5 @@ details.adv[open]{padding-bottom:14px}
 .chk{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--mut)}.chk input{width:auto;min-height:auto;margin:0}
 #acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
 .breakdown{font-size:13px;color:#b9c7d6;margin:4px 0 14px}
+
+@media(max-width:480px){nav.top{padding:8px 12px}nav.top .wrap{gap:4px 10px}nav.top a{font-size:13.5px}nav.top a.logo{font-size:18px}nav.top a[href$="#calculadoras"]{display:none}}
