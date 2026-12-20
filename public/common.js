@@ -28,6 +28,20 @@ window.K = (() => {
     const iva = base6 * 0.06 + base23 * 0.23;
     return { total: base6 + base23 + iva, energy, pot, taxes: cav + iec + dgeg, iva };
   }
+  // Fatura com os preços do SEU contrato (mercado livre ou regulado), para verificar uma fatura real.
+  // parts: [{kwh, price}] (um para simples; vazio e fora de vazio na bi-horária). Preços sem IVA, já com tarifas de acesso.
+  // desconto: descontos e bónus da fatura, sem IVA (número positivo), repartidos pelos kWh a 6% e a 23%.
+  function checkBill({ days = 30, kva = 6.9, numerosa = false, potDia = 0, parts = [], desconto = 0, cav = 2.85, iec = 0.001, dgeg = 0.07 }) {
+    const kwh = parts.reduce((a, p) => a + Math.max(p.kwh || 0, 0), 0);
+    const energia = parts.reduce((a, p) => a + Math.max(p.kwh || 0, 0) * (p.price || 0), 0);
+    const lim = kva <= 6.9 ? (numerosa ? 300 : 200) * days / 30 : 0;
+    const f6 = kwh > 0 ? Math.min(kwh, lim) / kwh : 0;
+    const pot = potDia * days, iecV = iec * kwh;
+    const base6 = energia * f6 - desconto * f6 + cav;
+    const base23 = energia * (1 - f6) - desconto * (1 - f6) + pot + iecV + dgeg;
+    const iva6 = base6 * 0.06, iva23 = base23 * 0.23;
+    return { kwh, energia, pot, iec: iecV, cav, dgeg, desconto, k6: kwh * f6, base6, base23, iva6, iva23, iva: iva6 + iva23, total: base6 + base23 + iva6 + iva23 };
+  }
   // Custo de acrescentar `extra` kWh a uma casa que já consome `base` kWh (com IVA).
   const extraCost = (base, extra, opts = {}) => bill({ ...opts, kwh: base + extra }).total - bill({ ...opts, kwh: base }).total;
 
@@ -156,7 +170,7 @@ window.K = (() => {
       }
     });
   }
-  return { $, num, eur, n, esc, bars, persist, copy, actions, track, TAR, REF, bill, extraCost };
+  return { $, num, eur, n, esc, bars, persist, copy, actions, track, TAR, REF, bill, checkBill, extraCost };
 })();
 // Rótulos das tabelas empilhadas no telemóvel
 (() => { const f = () => { for (const c of document.querySelectorAll('.stack td:not([data-l])')) { let i = 0, p = c; while (p = p.previousElementSibling) i += p.colSpan; c.dataset.l = c.closest('table').rows[0].cells[i]?.textContent || ''; } }; if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', f); else f(); })();

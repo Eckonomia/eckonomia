@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A minha fatura da luz está correta? Verificador de fatura | Eckonomia</title>
+<meta name="description" content="Confirme se a sua fatura de eletricidade está certa: com os preços do seu contrato, refazemos a conta com IVA a 6% e 23%, IEC, contribuição audiovisual e taxa DGEG. Pode ler a fatura em PDF ou foto.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="canonical" href="https://eckonomia.pt/verificar-fatura">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Eckonomia"><meta property="og:locale" content="pt_PT">
+<meta property="og:title" content="A minha fatura da luz está correta?"><meta property="og:description" content="Confirme se a sua fatura de eletricidade está certa: com os preços do seu contrato, refazemos a conta com IVA a 6% e 23%, IEC, contribuição audiovisual e taxa DGEG. Pode ler a fatura em PDF ou foto.">
+<meta property="og:url" content="https://eckonomia.pt/verificar-fatura"><meta property="og:image" content="https://eckonomia.pt/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+
+<link rel="stylesheet" href="style.css">
+<style>
+.gauge{position:relative;height:30px;background:linear-gradient(90deg,#3a2a12 0,#3a2a12 var(--be),#10301f var(--be),#10301f 100%);border-radius:6px;margin:22px 0 30px}
+.gauge .be{position:absolute;top:-6px;bottom:-6px;width:2px;background:#fff;left:var(--be)}
+.gauge .me{position:absolute;top:50%;width:18px;height:18px;border-radius:50%;background:var(--y);border:3px solid #111;left:var(--me);transform:translate(-50%,-50%)}
+.gauge .t{position:absolute;top:36px;font-size:12px;color:#ccc;white-space:nowrap;transform:translateX(-50%);left:var(--be)}
+.gauge .l,.gauge .r{position:absolute;top:7px;font-size:12px;color:#ddd}.gauge .l{left:8px}.gauge .r{right:8px}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Porque é que o IVA da luz tem duas taxas?", "acceptedAnswer": {"@type": "Answer", "text": "Até 6,9 kVA, os primeiros 200 kWh de cada 30 dias (300 para famílias numerosas) pagam IVA a 6%; o resto da energia, a potência, o IEC e a taxa DGEG pagam 23%. A contribuição audiovisual paga 6%."}}, {"@type": "Question", "name": "Onde encontro os preços do meu contrato?", "acceptedAnswer": {"@type": "Answer", "text": "Na maioria das faturas há um quadro «Informações de preço» ou «Preços contratados», com o preço da potência por dia e da energia por kWh, já somando comercialização e tarifas de acesso, sem IVA."}}, {"@type": "Question", "name": "A fatura tem leituras estimadas e devoluções. Como faço?", "acceptedAnswer": {"@type": "Answer", "text": "Use o consumo líquido do período: o total de kWh faturados menos os kWh devolvidos de estimativas anteriores. Muitas faturas mostram este valor na linha do IEC ou ISPE."}}, {"@type": "Question", "name": "Encontrei uma diferença. O que faço?", "acceptedAnswer": {"@type": "Answer", "text": "Diferenças de cêntimos são arredondamentos. Acima de 1 €, confirme os valores introduzidos e depois contacte o comercializador; se não resolver, pode reclamar no Livro de Reclamações ou recorrer a uma entidade de resolução de litígios."}}]}</script>
+<style>.drop{display:block;border:2px dashed var(--line);border-radius:12px;padding:12px;margin-bottom:12px}.upb{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 4px}.upb .btn{flex:1 1 140px;display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;border-radius:10px;background:var(--navy);color:#fff;font-weight:600;font-size:15px;cursor:pointer;position:relative;white-space:nowrap}.upb input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}@media(max-width:480px){.upb .btn{flex-basis:100%}}.lines{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}.lines td{padding:4px 0;border-bottom:1px solid rgba(255,255,255,.12)}.lines td:last-child{text-align:right;white-space:nowrap}.lines tr.t td{font-weight:700;border-bottom:0}.ok{color:var(--save)}.bad{color:#ffb4a8}[hidden]{display:none!important}</style>
+</head>
+<body>
+<nav class="top"><div class="wrap"><a class="logo" href="./">Eck<b>o</b>nomia</a><a href="./#calculadoras">Calculadoras</a><a href="guias/">Guias</a><a href="combustiveis">Combustíveis</a><a href="minha-poupanca">Poupança</a></div></nav>
+<header class="band"><div class="wrap">
+<h1>A minha fatura da luz está correta?</h1>
+<p class="lede">Com os preços do seu contrato, refazemos a conta da fatura como a lei manda: IVA a 6% e a 23%, impostos e taxas. Em segundos sabe se bate certo.</p>
+</div></header>
+<main>
+<section class="band"><div class="wrap calc">
+<form id="f" autocomplete="off">
+<div class="drop"><b>Ler a fatura automaticamente (opcional)</b>
+<div class="upb"><label class="btn">📷 Tirar fotografia<input id="cam" type="file" accept="image/*" capture="environment"></label><label class="btn">📄 Escolher ficheiro<input id="pdf" type="file" accept="application/pdf,image/*"></label></div>
+<span class="note" style="display:block">PDF ou fotografia. A fatura é lida só no seu dispositivo: nada é enviado para a internet. Confirme sempre os valores em baixo.</span>
+<p class="note" id="pdfmsg" role="status"></p></div>
+<fieldset><legend>O período faturado</legend><div class="g">
+<label>Dias faturados<input id="days" type="number" inputmode="numeric" min="1" max="400" step="1" value="30"></label>
+<label>Potência contratada<select id="kva"><option>1.15</option><option>2.3</option><option>3.45</option><option>4.6</option><option>5.75</option><option selected>6.9</option><option>10.35</option><option>13.8</option><option>17.25</option><option>20.7</option></select></label>
+<label class="full chk"><input id="num" type="checkbox"> Família numerosa (300 kWh com IVA a 6%)</label>
+</div></fieldset>
+<fieldset><legend>Preços do contrato (sem IVA)</legend><div class="g">
+<label class="full">Opção horária<select id="op"><option value="s">Simples</option><option value="b">Bi-horária</option></select></label>
+<label>Potência (€ por dia)<input id="pd" type="number" inputmode="decimal" min="0" step="0.0001" value="0.3659"></label>
+<label id="lps">Energia (€ por kWh)<input id="ps" type="number" inputmode="decimal" min="0" step="0.0001" value="0.1711"></label>
+<label id="lpv" hidden>Vazio (€ por kWh)<input id="pv" type="number" inputmode="decimal" min="0" step="0.0001" value="0.1143"></label>
+<label id="lpf" hidden>Fora de vazio (€ por kWh)<input id="pf" type="number" inputmode="decimal" min="0" step="0.0001" value="0.2045"></label>
+</div><p class="note">Use os preços totais, que já somam comercialização e tarifas de acesso. Na fatura estão no quadro «Informações de preço» ou «Preços contratados».</p></fieldset>
+<fieldset><legend>Consumo e valores da fatura</legend><div class="g">
+<label id="lks">Consumo faturado (kWh)<input id="ks" type="number" inputmode="decimal" step="1" value="250"></label>
+<label id="lkv" hidden>Consumo no vazio (kWh)<input id="kv" type="number" inputmode="decimal" step="1" value="100"></label>
+<label id="lkf" hidden>Consumo fora de vazio (kWh)<input id="kf" type="number" inputmode="decimal" step="1" value="200"></label>
+<label>Descontos e bónus, sem IVA (€)<input id="desc" type="number" inputmode="decimal" min="0" step="0.01" value="0"></label>
+<label class="full">Total da sua fatura, com IVA (€)<input id="tot" type="number" inputmode="decimal" min="0" step="0.01" value="63.72"></label>
+</div><p class="note">Se a fatura tem leituras estimadas e devoluções, use o consumo líquido: kWh faturados menos kWh devolvidos (muitas vezes é o valor da linha do IEC ou ISPE).</p>
+<details class="adv"><summary>Impostos e taxas (opções avançadas)</summary><div class="g">
+<label>Contribuição audiovisual (€)<input id="cav" type="number" inputmode="decimal" min="0" step="0.01" value="2.85"></label>
+<label>Taxa DGEG (€)<input id="dg" type="number" inputmode="decimal" min="0" step="0.01" value="0.07"></label>
+<label class="full">IEC (€ por kWh)<input id="iec" type="number" inputmode="decimal" min="0" step="0.0001" value="0.001"></label>
+</div><p class="note">Valores de 2026. A contribuição audiovisual é 2,85 € por mês; numa fatura de dois meses, ponha 5,70 €.</p></details>
+</form>
+<aside class="out" aria-live="polite">
+<p class="cap">A sua fatura devia dar</p>
+<div class="big money" id="exp">0 €</div>
+<p class="verdict" id="verd"></p>
+<table class="lines" id="lines"></table>
+<p class="sub">Quer saber se há uma oferta mais barata para o seu consumo? Compare todas no <a href="https://simuladorprecos.erse.pt/" rel="noopener" style="color:var(--y)">simulador oficial da ERSE</a>.</p>
+<div id="acts"></div>
+<p class="sub" id="cmsg" role="status"></p>
+</aside>
+</div></section>
+<section class="band" style="padding-top:0"><div class="wrap"><article>
+<h2>Como calculamos</h2>
+<div class="formula">Energia = kWh × preço do kWh · Potência = dias × preço por dia</div>
+<div class="formula">Base a 6% = energia dos primeiros 200 kWh por 30 dias (300 em família numerosa; só até 6,9 kVA) + contribuição audiovisual</div>
+<div class="formula">Base a 23% = restante energia + potência + IEC (0,001 €/kWh) + taxa DGEG (0,07 €)</div>
+<div class="formula">Total = base a 6% × 1,06 + base a 23% × 1,23</div>
+<p>Os 200 kWh com IVA reduzido são proporcionais aos dias faturados (por exemplo, 133 kWh numa fatura de 20 dias) e, na bi-horária, repartidos entre vazio e fora de vazio na proporção do consumo. Os descontos sem IVA são repartidos da mesma forma. As faturas arredondam linha a linha, por isso diferenças de alguns cêntimos são normais.</p>
+<p>Os valores iniciais são um exemplo com as tarifas reguladas da ERSE (250 kWh em 30 dias, 6,9 kVA), cuja fatura publicada é de 63,72 €. Testámos também o verificador com uma fatura real do mercado livre, com leituras estimadas, devoluções e um bónus de adesão: a diferença foi de 3 cêntimos, de arredondamento.</p>
+<h2>Erros mais comuns numa fatura</h2>
+<ul><li><b>Leituras estimadas</b> muito acima do consumo real. Envie leituras ao comercializador ou à E-REDES para evitar acertos grandes depois.</li>
+<li><b>IVA a 23% em toda a energia</b>, quando a potência é até 6,9 kVA e devia haver uma parte a 6%.</li>
+<li><b>Preços diferentes dos do contrato</b>, por exemplo depois do fim de uma promoção ou de uma atualização que não foi comunicada.</li>
+<li><b>Contribuição audiovisual a dobrar</b> ou cobrada numa casa que não é a principal (pode pedir isenção nalguns casos).</li></ul>
+<h2>Perguntas frequentes</h2>
+<details><summary>Porque é que o IVA da luz tem duas taxas?</summary><p>Até 6,9 kVA, os primeiros 200 kWh de cada 30 dias (300 para famílias numerosas) pagam IVA a 6%; o resto da energia, a potência, o IEC e a taxa DGEG pagam 23%. A contribuição audiovisual paga 6%.</p></details><details><summary>Onde encontro os preços do meu contrato?</summary><p>Na maioria das faturas há um quadro «Informações de preço» ou «Preços contratados», com o preço da potência por dia e da energia por kWh, já somando comercialização e tarifas de acesso, sem IVA.</p></details><details><summary>A fatura tem leituras estimadas e devoluções. Como faço?</summary><p>Use o consumo líquido do período: o total de kWh faturados menos os kWh devolvidos de estimativas anteriores. Muitas faturas mostram este valor na linha do IEC ou ISPE.</p></details><details><summary>Encontrei uma diferença. O que faço?</summary><p>Diferenças de cêntimos são arredondamentos. Acima de 1 €, confirme os valores introduzidos e depois contacte o comercializador; se não resolver, pode reclamar no Livro de Reclamações ou recorrer a uma entidade de resolução de litígios.</p></details>
+</article></div></section>
+</main>
+<div class="byline"><span class="av">EM</span><span>Cálculos revistos por Emerson Moura, engenheiro mecânico.</span></div>
+<footer class="band"><div class="wrap"><p>Estimativa informativa, não substitui a fatura nem o apoio do seu comercializador. <a href="metodologia">Metodologia e fontes</a> · <a href="sobre">Sobre</a> · <a href="privacidade">Privacidade</a></p></div></footer>
+<script src="common.js"></script>
+<script>
+const { $, num, eur, persist, actions, checkBill, track } = K;
+const IDS = ["days","kva","op","pd","ps","pv","pf","ks","kv","kf","desc","tot","cav","dg","iec"];
+const st = persist("eck-fatura-v1", IDS);
+const e2 = v => v.toLocaleString("pt-PT", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €";
+let res = {};
+function sync() { const b = $("op").value === "b"; $("lps").hidden = $("lks").hidden = b; $("lpv").hidden = $("lpf").hidden = $("lkv").hidden = $("lkf").hidden = !b; }
+function calc() {
+  sync();
+  const b = $("op").value === "b";
+  const parts = b ? [{ kwh: num("kv"), price: num("pv") }, { kwh: num("kf"), price: num("pf") }] : [{ kwh: num("ks"), price: num("ps") }];
+  const r = checkBill({ days: num("days"), kva: Number($("kva").value), numerosa: $("num").checked, potDia: num("pd"), parts, desconto: num("desc"), cav: num("cav"), iec: num("iec"), dgeg: num("dg") });
+  $("exp").textContent = e2(r.total);
+  const tot = num("tot"), d = tot - r.total;
+  const v = $("verd");
+  if (!(tot > 0)) v.innerHTML = "Escreva o total da sua fatura para comparar.";
+  else if (Math.abs(d) <= 0.5) v.innerHTML = `<span class="ok">✓ Bate certo.</span> A fatura diz ${e2(tot)}; a diferença de ${e2(Math.abs(d))} é arredondamento.`;
+  else if (Math.abs(d) <= 2) v.innerHTML = `<span class="bad">Pequena diferença de ${e2(Math.abs(d))}</span> (a fatura diz ${e2(tot)}). Confirme os kWh, os dias e os descontos que escreveu.`;
+  else v.innerHTML = `<span class="bad">A fatura está ${e2(Math.abs(d))} ${d > 0 ? "acima" : "abaixo"} do esperado</span> (diz ${e2(tot)}). ${hint(r, d)}`;
+  $("lines").innerHTML = [
+    ["Energia (" + Math.round(r.kwh) + " kWh)", r.energia], ["Potência (" + num("days") + " dias)", r.pot], ...(r.desconto ? [["Descontos", -r.desconto]] : []),
+    ["IEC", r.iec], ["Contribuição audiovisual", r.cav], ["Taxa DGEG", r.dgeg],
+    ["IVA a 6% (" + Math.round(r.k6) + " kWh e a contribuição audiovisual)", r.iva6], ["IVA a 23%", r.iva23], ["Total esperado", r.total]
+  ].map((x, i, a) => `<tr${i === a.length - 1 ? ' class="t"' : ""}><td>${x[0]}</td><td>${e2(x[1])}</td></tr>`).join("");
+  res = { title: "Verificação da fatura da luz", summary: `Esperado ${e2(r.total)}${tot > 0 ? `; a fatura diz ${e2(tot)} (diferença de ${e2(d)})` : ""}.`, monthly: null };
+  st.save();
+}
+function hint(r, d) {
+  const t = [];
+  const all23 = r.k6 * (r.energia / Math.max(r.kwh, 1)) * 0.17;
+  if (d > 0 && Math.abs(d - all23) < Math.max(0.6, all23 * 0.15)) t.push("Pode estar a ser cobrado IVA a 23% em toda a energia, sem a parte a 6%.");
+  if (d > 0 && Math.abs(d - r.cav * 1.06) < 0.3) t.push("A diferença é igual a uma contribuição audiovisual: veja se está cobrada duas vezes.");
+  if (!t.length) t.push("Confirme os valores introduzidos; se continuar, peça explicação ao comercializador.");
+  return t.join(" ");
+}
+document.getElementById("f").addEventListener("input", e => { if (e.target.type !== "file") calc(); });
+document.getElementById("f").addEventListener("submit", e => e.preventDefault());
+// ===== Leitura da fatura (no dispositivo) =====
+["pdf", "cam"].forEach(id => $(id).addEventListener("change", e => { const f = e.target.files[0]; if (f) readBill(f); e.target.value = ""; }));
+let ocrLib = null;
+async function ocr(img, msg) {
+  if (!ocrLib) ocrLib = new Promise((ok, ko) => { const sc = document.createElement("script"); sc.src = "vendor/ocr/tesseract.min.js"; sc.onload = () => ok(window.Tesseract); sc.onerror = ko; document.head.append(sc); });
+  const T = await ocrLib;
+  const w = await T.createWorker("por", 1, { workerPath: "vendor/ocr/worker.min.js", corePath: "vendor/ocr/core", langPath: "vendor/ocr/lang", gzip: true,
+    logger: m => { if (m.status === "recognizing text") msg.textContent = `A ler a fotografia… ${Math.round(m.progress * 100)}%`; } });
+  try { const { data } = await w.recognize(img); return data.text; } finally { await w.terminate(); }
+}
+async function readBill(file) {
+  const msg = $("pdfmsg"); msg.textContent = "A ler a fatura…";
+  try {
+    let text = "";
+    if (file.type.startsWith("image/")) text = await ocr(file, msg);
+    else {
+      const pdfjs = await import("./vendor/pdfjs/pdf.min.mjs");
+      pdfjs.GlobalWorkerOptions.workerSrc = "vendor/pdfjs/pdf.worker.min.mjs";
+      const doc = await pdfjs.getDocument({ data: await file.arrayBuffer() }).promise;
+      for (let p = 1; p <= Math.min(doc.numPages, 6); p++) { const c = await (await doc.getPage(p)).getTextContent(); text += " " + c.items.map(i => i.str).join(" "); }
+      if (text.replace(/\s/g, "").length < 40) { const pg = await doc.getPage(1), vp = pg.getViewport({ scale: 2.5 }), cv = document.createElement("canvas"); cv.width = vp.width; cv.height = vp.height; await pg.render({ canvasContext: cv.getContext("2d"), viewport: vp }).promise; text = await ocr(cv, msg); }
+    }
+    const f = parse(text.replace(/\s+/g, " ")), got = [];
+    const set = (id, v, label) => { if (v != null && isFinite(v)) { $(id).value = v; got.push(label); } };
+    if (f.bi) { $("op").value = "b"; } else if (f.ps != null) $("op").value = "s";
+    set("days", f.days, "dias"); set("pd", f.pd, "preço da potência"); set("ps", f.ps, "preço da energia"); set("pv", f.pv, "preço no vazio"); set("pf", f.pf, "preço fora de vazio");
+    set("ks", f.kwh, "consumo"); set("desc", f.desc, "descontos"); set("tot", f.tot, "total");
+    if (f.kva) { const o = [...$("kva").options].find(o => Math.abs(Number(o.value) - f.kva) < 0.01); if (o) { $("kva").value = o.value; got.push("potência contratada"); } }
+    if (f.num != null) $("num").checked = f.num;
+    msg.textContent = got.length ? `Encontrámos: ${got.join(", ")}. Confirme os valores, sobretudo o consumo.` : "Não conseguimos ler os valores desta fatura. Escreva-os em baixo.";
+    track("fatura"); calc();
+  } catch (err) { msg.textContent = "Não foi possível ler este ficheiro. Escreva os valores em baixo."; }
+}
+function parse(t) {
+  const nb = s => Number(String(s).replace(/\.(?=\d{3}\b)/g, "").replace(",", "."));
+  const r = {};
+  const M = { JAN: 0, FEV: 1, MAR: 2, ABR: 3, MAI: 4, JUN: 5, JUL: 6, AGO: 7, SET: 8, OUT: 9, NOV: 10, DEZ: 11 };
+  let m = t.match(/Per[íi]odo de Fatura[çc][ãa]o:?\s*(\d{1,2})\s+([A-Z]{3})\s+(\d{4})\s*a\s*(\d{1,2})\s+([A-Z]{3})\s+(\d{4})/i);
+  if (m && M[m[2].toUpperCase()] != null) { const a = new Date(+m[3], M[m[2].toUpperCase()], +m[1]), b = new Date(+m[6], M[m[5].toUpperCase()], +m[4]); r.days = Math.round((b - a) / 864e5) + 1; }
+  else if ((m = t.match(/(\d{2})[\/.-](\d{2})[\/.-](\d{4})\s*(?:a|até|-)\s*(\d{2})[\/.-](\d{2})[\/.-](\d{4})/))) { const a = new Date(+m[3], m[2] - 1, +m[1]), b = new Date(+m[6], m[5] - 1, +m[4]); const d = Math.round((b - a) / 864e5) + 1; if (d > 0 && d < 400) r.days = d; }
+  if ((m = t.match(/Pot[êe]ncia Contratada:?\s*(\d+[.,]\d+)\s*€\s*\/\s*dia/i))) r.pd = nb(m[1]);
+  if ((m = t.match(/Energia Simples:?\s*(\d+[.,]\d+)\s*€\s*\/\s*kWh/i))) r.ps = nb(m[1]);
+  if ((m = t.match(/Fora de Vazio:?\s*(\d+[.,]\d+)\s*€\s*\/\s*kWh/i))) { r.pf = nb(m[1]); r.bi = true; }
+  if ((m = t.match(/(?:^|[^a-z])Vazio:?\s*(\d+[.,]\d+)\s*€\s*\/\s*kWh/i))) { r.pv = nb(m[1]); }
+  if ((m = t.match(/(\d{1,2}[.,]\d{1,2})\s*kVA/i))) r.kva = nb(m[1]);
+  if ((m = t.match(/Fam[íi]lia Numerosa:?\s*(Sim|N[ãa]o)/i))) r.num = /sim/i.test(m[1]);
+  // consumo líquido: soma das linhas do IEC/ISPE (inclui devoluções negativas)
+  let k = 0, any = false;
+  for (const x of t.matchAll(/(?:ISPE|IEC)\s+([−-]?\d[\d.]*)\s*kWh/gi)) { k += nb(x[1].replace("−", "-")); any = true; }
+  if (any && k > 0) r.kwh = Math.round(k);
+  let d = 0, anyd = false;
+  for (const x of t.matchAll(/(?:B[óo]nus|Desconto)[^€]{0,90}?([−-])\s?(\d+[.,]\d{2})\s?€/gi)) { d += nb(x[2]); anyd = true; }
+  if (anyd) r.desc = Math.round(d * 100) / 100;
+  if ((m = t.match(/TOTAL\s+(\d+[.,]\d{2})\s*€/)) || (m = t.match(/(\d+[.,]\d{2})\s*€\s*Total c\/IVA/i)) || (m = t.match(/Valor a (?:debitar|pagar):?\s*(\d+[.,]\d{2})/i))) r.tot = nb(m[1]);
+  return r;
+}
+actions(st, () => res);
+calc();
+</script>
+</body>
+</html>

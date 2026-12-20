@@ -78,3 +78,27 @@ test("época do ano: os pesos mensais têm média 1 ao longo do ano", () => {
   near(S.SEAS.reduce((a, v, i) => a + v * D[i], 0) / 365, 1, 0.005, "média ponderada");
   assert.ok(S.SEAS[0] > 1.2 && S.SEAS[4] < 0.9, "inverno acima, primavera abaixo");
 });
+
+test("verificador: fatura real do mercado livre (30 dias, 4,6 kVA, 637 kWh líquidos, bónus) dá 126,33 €", () => {
+  const r = K.checkBill({ days: 30, kva: 4.6, potDia: 0.373, parts: [{ kwh: 637, price: 0.1561 }], desconto: 7.10 });
+  near(r.total, 126.33, 0.10, "total");
+  near(r.k6, 200, 1e-9, "200 kWh a 6%");
+  near(r.iva, 19.24, 0.05, "IVA");
+});
+
+test("verificador: com os preços regulados coincide com a fatura simulada", () => {
+  const a = K.checkBill({ days: 30, kva: 6.9, potDia: K.TAR.pot["6.9"], parts: [{ kwh: 250, price: K.TAR.simples }] }).total;
+  near(a, K.bill({ kwh: 250 }).total, 1e-9, "mesma conta");
+});
+
+test("verificador: bi-horária reparte os 200 kWh a 6% pelos dois períodos", () => {
+  const r = K.checkBill({ days: 30, kva: 6.9, potDia: 0.3659, parts: [{ kwh: 150, price: 0.1143 }, { kwh: 250, price: 0.2045 }] });
+  near(r.k6, 200, 1e-9, "200 kWh a 6%");
+  const esperado = (200 / 400) * (150 * 0.1143 + 250 * 0.2045);
+  near(r.base6 - 2.85, esperado, 1e-9, "base a 6% proporcional");
+});
+
+test("verificador: acima de 6,9 kVA tudo a 23% exceto a contribuição audiovisual", () => {
+  const r = K.checkBill({ days: 30, kva: 10.35, potDia: 0.5, parts: [{ kwh: 300, price: 0.16 }] });
+  near(r.base6, 2.85, 1e-9, "só CAV a 6%");
+});
