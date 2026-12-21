@@ -80,7 +80,8 @@
 <h2>Fontes</h2>
 <ul>
 <li>Preços médios diários: Direção-Geral de Energia e Geologia (DGEG), compilados em <a href="https://simula.pt/noticias/gasoleo-gasolina-precos-30-novembro-2026/">simula.pt</a>.</li>
-<li>Previsão semanal e estimativa da semana atual: Automóvel Club de Portugal (ACP), via <a href="https://regiao-sul.pt/sociedade/precos-dos-combustiveis-voltam-a-descer-a-partir-de-segunda-feira-14/800329">Região Sul</a>; média DGEG de 9 de dezembro via <a href="https://motoreseacao.com/combustiveis-descem-segunda-14-dezembro-2026-gasoleo-gasolina/">Motores e Ação</a>.</li>
+<li>Médias diárias oficiais: <a href="https://precoscombustiveis.dgeg.gov.pt/estatistica/preco-medio-diario/">DGEG, preço médio diário</a> (consultado a 21 de dezembro de 2026).</li>
+<li>Estimativa da semana atual: Automóvel Club de Portugal (ACP), via <a href="https://4gnews.pt/combustiveis-descem-e-ha-poupanca-na-carteira-dos-portugueses/">4gnews</a> (gasóleo −2,79 cêntimos, gasolina −1,78 cêntimos).</li>
 <li>Relatórios semanais de preços: <a href="https://www.erse.pt/combustiveis-e-gpl/o-setor/">ERSE</a>.</li>
 </ul>
 </article></div></section>
@@ -99,10 +100,11 @@ const WEEKS = [
   {d: "2026-11-23", die: 2.040, gas: 1.856, gpl: null},
   {d: "2026-11-30", die: 1.986, gas: 1.823, gpl: 1.036},
   {d: "2026-12-07", die: 1.980, gas: 1.846, gpl: null}, // média DGEG de 9 de dezembro
-  {d: "2026-12-14", die: 1.900, gas: 1.831, gpl: null, est: "ACP"} // estimativa do ACP; trocar pela média DGEG quando sair
+  {d: "2026-12-14", die: 1.913, gas: 1.835, gpl: 1.036}, // média DGEG de 16 de dezembro
+  {d: "2026-12-21", die: 1.882, gas: 1.814, gpl: 1.035, est: "ACP"} // estimativa do ACP sobre a média DGEG de 20 de dezembro; GPL: DGEG de 20 de dezembro
 ];
 const YEAR_AGO = {d: "2025-11-30", die: 1.630, gas: 1.716, gpl: 0.823};
-const FORECAST = null; // previsão do ACP para 21 a 27 de dezembro sai na sexta-feira, 18 de dezembro
+const FORECAST = null; // previsão do ACP para 28 de dezembro a 3 de janeiro sai na sexta-feira, 25 de dezembro
 // =====================================================
 const {$, num, eur, n} = K;
 const MES = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];

@@ -14,7 +14,7 @@ CHECKS = [
   ("consumo-aparelhos", "#solar", "painéis"),
   ("retorno-upac", "#pb", "8,9 anos"),
   ("verificar-fatura", "#verd", "Bate certo"),
-  ("combustiveis", "#fuels", "1,900"),
+  ("combustiveis", "#fuels", "1,882"),
 ]
 async def main():
     fails = []
