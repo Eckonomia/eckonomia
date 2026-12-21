@@ -31,16 +31,18 @@ window.K = (() => {
   // Fatura com os preços do SEU contrato (mercado livre ou regulado), para verificar uma fatura real.
   // parts: [{kwh, price}] (um para simples; vazio e fora de vazio na bi-horária). Preços sem IVA, já com tarifas de acesso.
   // desconto: descontos e bónus da fatura, sem IVA (número positivo), repartidos pelos kWh a 6% e a 23%.
-  function checkBill({ days = 30, kva = 6.9, numerosa = false, potDia = 0, parts = [], desconto = 0, cav = 2.85, iec = 0.001, dgeg = 0.07 }) {
+  function checkBill({ days = 30, kva = 6.9, numerosa = false, potDia = 0, parts = [], desconto = 0, cav = 2.85, iec = 0.001, dgeg = 0.07, ts = 0 }) {
     const kwh = parts.reduce((a, p) => a + Math.max(p.kwh || 0, 0), 0);
     const energia = parts.reduce((a, p) => a + Math.max(p.kwh || 0, 0) * (p.price || 0), 0);
     const lim = kva <= 6.9 ? (numerosa ? 300 : 200) * days / 30 : 0;
     const f6 = kwh > 0 ? Math.min(kwh, lim) / kwh : 0;
     const pot = potDia * days, iecV = iec * kwh;
-    const base6 = energia * f6 - desconto * f6 + cav;
-    const base23 = energia * (1 - f6) - desconto * (1 - f6) + pot + iecV + dgeg;
+    // ts: encargo da tarifa social por kWh, que alguns comercializadores faturam à parte (segue o IVA da energia)
+    const tsV = ts * kwh;
+    const base6 = (energia - desconto + tsV) * f6 + cav;
+    const base23 = (energia - desconto + tsV) * (1 - f6) + pot + iecV + dgeg;
     const iva6 = base6 * 0.06, iva23 = base23 * 0.23;
-    return { kwh, energia, pot, iec: iecV, cav, dgeg, desconto, k6: kwh * f6, base6, base23, iva6, iva23, iva: iva6 + iva23, total: base6 + base23 + iva6 + iva23 };
+    return { kwh, energia, pot, iec: iecV, ts: tsV, cav, dgeg, desconto, k6: kwh * f6, base6, base23, iva6, iva23, iva: iva6 + iva23, total: base6 + base23 + iva6 + iva23 };
   }
   // Custo de acrescentar `extra` kWh a uma casa que já consome `base` kWh (com IVA).
   const extraCost = (base, extra, opts = {}) => bill({ ...opts, kwh: base + extra }).total - bill({ ...opts, kwh: base }).total;

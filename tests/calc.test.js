@@ -102,3 +102,9 @@ test("verificador: acima de 6,9 kVA tudo a 23% exceto a contribuição audiovisu
   const r = K.checkBill({ days: 30, kva: 10.35, potDia: 0.5, parts: [{ kwh: 300, price: 0.16 }] });
   near(r.base6, 2.85, 1e-9, "só CAV a 6%");
 });
+
+test("verificador: segunda fatura real (outro comercializador, potência a dobrar, encargo da tarifa social à parte) dá 97,67 €", () => {
+  // 30 dias, 6,9 kVA, 386 kWh faturados menos 15 kWh de estimativa anulada por nota de crédito
+  const r = K.checkBill({ days: 30, kva: 6.9, potDia: 0.3436 + 0.4003, parts: [{ kwh: 371, price: 0.1561 }], ts: 0.0020666 });
+  near(r.total, 97.67, 0.30, "total");
+});

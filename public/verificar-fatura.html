@@ -60,8 +60,9 @@
 <details class="adv"><summary>Impostos e taxas (opções avançadas)</summary><div class="g">
 <label>Contribuição audiovisual (€)<input id="cav" type="number" inputmode="decimal" min="0" step="0.01" value="2.85"></label>
 <label>Taxa DGEG (€)<input id="dg" type="number" inputmode="decimal" min="0" step="0.01" value="0.07"></label>
-<label class="full">IEC (€ por kWh)<input id="iec" type="number" inputmode="decimal" min="0" step="0.0001" value="0.001"></label>
-</div><p class="note">Valores de 2026. A contribuição audiovisual é 2,85 € por mês; numa fatura de dois meses, ponha 5,70 €.</p></details>
+<label>IEC (€ por kWh)<input id="iec" type="number" inputmode="decimal" min="0" step="0.0001" value="0.001"></label>
+<label>Encargo tarifa social (€/kWh)<input id="ts" type="number" inputmode="decimal" min="0" step="0.0000001" value="0"></label>
+</div><p class="note">Valores de 2026. A contribuição audiovisual é 2,85 € por mês; numa fatura de dois meses, ponha 5,70 €. O encargo da tarifa social só se preenche se a fatura o mostrar numa linha à parte.</p></details>
 </form>
 <aside class="out" aria-live="polite">
 <p class="cap">A sua fatura devia dar</p>
@@ -78,9 +79,10 @@
 <div class="formula">Energia = kWh × preço do kWh · Potência = dias × preço por dia</div>
 <div class="formula">Base a 6% = energia dos primeiros 200 kWh por 30 dias (300 em família numerosa; só até 6,9 kVA) + contribuição audiovisual</div>
 <div class="formula">Base a 23% = restante energia + potência + IEC (0,001 €/kWh) + taxa DGEG (0,07 €)</div>
+<p>Alguns comercializadores mostram à parte o encargo da tarifa social (cerca de 0,002 €/kWh); outros incluem-no no preço da energia. Quando aparece numa linha própria, segue o IVA da energia.</p>
 <div class="formula">Total = base a 6% × 1,06 + base a 23% × 1,23</div>
 <p>Os 200 kWh com IVA reduzido são proporcionais aos dias faturados (por exemplo, 133 kWh numa fatura de 20 dias) e, na bi-horária, repartidos entre vazio e fora de vazio na proporção do consumo. Os descontos sem IVA são repartidos da mesma forma. As faturas arredondam linha a linha, por isso diferenças de alguns cêntimos são normais.</p>
-<p>Os valores iniciais são um exemplo com as tarifas reguladas da ERSE (250 kWh em 30 dias, 6,9 kVA), cuja fatura publicada é de 63,72 €. Testámos também o verificador com uma fatura real do mercado livre, com leituras estimadas, devoluções e um bónus de adesão: a diferença foi de 3 cêntimos, de arredondamento.</p>
+<p>Os valores iniciais são um exemplo com as tarifas reguladas da ERSE (250 kWh em 30 dias, 6,9 kVA), cuja fatura publicada é de 63,72 €. Testámos também o verificador com faturas reais de dois comercializadores do mercado livre, com formatos diferentes, leituras estimadas, devoluções, notas de crédito, bónus e o encargo da tarifa social numa linha à parte: as diferenças foram de 3 e de 14 cêntimos, de arredondamento.</p>
 <h2>Erros mais comuns numa fatura</h2>
 <ul><li><b>Leituras estimadas</b> muito acima do consumo real. Envie leituras ao comercializador ou à E-REDES para evitar acertos grandes depois.</li>
 <li><b>IVA a 23% em toda a energia</b>, quando a potência é até 6,9 kVA e devia haver uma parte a 6%.</li>
@@ -95,7 +97,7 @@
 <script src="common.js"></script>
 <script>
 const { $, num, eur, persist, actions, checkBill, track } = K;
-const IDS = ["days","kva","op","pd","ps","pv","pf","ks","kv","kf","desc","tot","cav","dg","iec"];
+const IDS = ["days","kva","op","pd","ps","pv","pf","ks","kv","kf","desc","tot","cav","dg","iec","ts"];
 const st = persist("eck-fatura-v1", IDS);
 const e2 = v => v.toLocaleString("pt-PT", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €";
 let res = {};
@@ -104,7 +106,7 @@ function calc() {
   sync();
   const b = $("op").value === "b";
   const parts = b ? [{ kwh: num("kv"), price: num("pv") }, { kwh: num("kf"), price: num("pf") }] : [{ kwh: num("ks"), price: num("ps") }];
-  const r = checkBill({ days: num("days"), kva: Number($("kva").value), numerosa: $("num").checked, potDia: num("pd"), parts, desconto: num("desc"), cav: num("cav"), iec: num("iec"), dgeg: num("dg") });
+  const r = checkBill({ days: num("days"), kva: Number($("kva").value), numerosa: $("num").checked, potDia: num("pd"), parts, desconto: num("desc"), cav: num("cav"), iec: num("iec"), dgeg: num("dg"), ts: num("ts") });
   $("exp").textContent = e2(r.total);
   const tot = num("tot"), d = tot - r.total;
   const v = $("verd");
@@ -114,7 +116,7 @@ function calc() {
   else v.innerHTML = `<span class="bad">A fatura está ${e2(Math.abs(d))} ${d > 0 ? "acima" : "abaixo"} do esperado</span> (diz ${e2(tot)}). ${hint(r, d)}`;
   $("lines").innerHTML = [
     ["Energia (" + Math.round(r.kwh) + " kWh)", r.energia], ["Potência (" + num("days") + " dias)", r.pot], ...(r.desconto ? [["Descontos", -r.desconto]] : []),
-    ["IEC", r.iec], ["Contribuição audiovisual", r.cav], ["Taxa DGEG", r.dgeg],
+    ["IEC", r.iec], ...(r.ts ? [["Encargo da tarifa social", r.ts]] : []), ["Contribuição audiovisual", r.cav], ["Taxa DGEG", r.dgeg],
     ["IVA a 6% (" + Math.round(r.k6) + " kWh e a contribuição audiovisual)", r.iva6], ["IVA a 23%", r.iva23], ["Total esperado", r.total]
   ].map((x, i, a) => `<tr${i === a.length - 1 ? ' class="t"' : ""}><td>${x[0]}</td><td>${e2(x[1])}</td></tr>`).join("");
   res = { title: "Verificação da fatura da luz", summary: `Esperado ${e2(r.total)}${tot > 0 ? `; a fatura diz ${e2(tot)} (diferença de ${e2(d)})` : ""}.`, monthly: null };
@@ -156,7 +158,8 @@ async function readBill(file) {
     const set = (id, v, label) => { if (v != null && isFinite(v)) { $(id).value = v; got.push(label); } };
     if (f.bi) { $("op").value = "b"; } else if (f.ps != null) $("op").value = "s";
     set("days", f.days, "dias"); set("pd", f.pd, "preço da potência"); set("ps", f.ps, "preço da energia"); set("pv", f.pv, "preço no vazio"); set("pf", f.pf, "preço fora de vazio");
-    set("ks", f.kwh, "consumo"); set("desc", f.desc, "descontos"); set("tot", f.tot, "total");
+    set("ks", f.kwh, "consumo"); set("desc", f.desc ?? 0, f.desc != null ? "descontos" : null); set("tot", f.tot, "total"); set("ts", f.ts ?? 0, f.ts != null ? "encargo da tarifa social" : null);
+    got.splice(0, got.length, ...got.filter(Boolean));
     if (f.kva) { const o = [...$("kva").options].find(o => Math.abs(Number(o.value) - f.kva) < 0.01); if (o) { $("kva").value = o.value; got.push("potência contratada"); } }
     if (f.num != null) $("num").checked = f.num;
     msg.textContent = got.length ? `Encontrámos: ${got.join(", ")}. Confirme os valores, sobretudo o consumo.` : "Não conseguimos ler os valores desta fatura. Escreva-os em baixo.";
@@ -174,16 +177,31 @@ function parse(t) {
   if ((m = t.match(/Energia Simples:?\s*(\d+[.,]\d+)\s*€\s*\/\s*kWh/i))) r.ps = nb(m[1]);
   if ((m = t.match(/Fora de Vazio:?\s*(\d+[.,]\d+)\s*€\s*\/\s*kWh/i))) { r.pf = nb(m[1]); r.bi = true; }
   if ((m = t.match(/(?:^|[^a-z])Vazio:?\s*(\d+[.,]\d+)\s*€\s*\/\s*kWh/i))) { r.pv = nb(m[1]); }
+  if (r.pd == null) {
+    // potência em linhas «Potência Contratada … 30 Dia 0,3436» (comercialização e acesso às redes somados)
+    const ps = new Set(); for (const x of t.matchAll(/Pot[êe]ncia Contratada[^€]{0,80}?\d+\s*Dias?\s+(\d+[.,]\d{3,})/gi)) ps.add(nb(x[1]));
+    if (ps.size) r.pd = Math.round([...ps].reduce((a, b) => a + b, 0) * 1e6) / 1e6;
+  }
+  if (r.ps == null && !r.bi) {
+    const pr = {}; for (const x of t.matchAll(/Consumo (?:de )?Eletricidade[^€]{0,90}?\d+\s*kWh\s+(\d+[.,]\d{3,})/gi)) { const v = nb(x[1]); pr[v] = (pr[v] || 0) + 1; }
+    const best = Object.entries(pr).sort((a, b) => b[1] - a[1])[0]; if (best) r.ps = Number(best[0]);
+  }
+  if ((m = t.match(/Encargo Tarifa Social[^€]{0,90}?\d+\s*kWh\s+(\d+[.,]\d{4,})/i))) r.ts = nb(m[1]);
   if ((m = t.match(/(\d{1,2}[.,]\d{1,2})\s*kVA/i))) r.kva = nb(m[1]);
   if ((m = t.match(/Fam[íi]lia Numerosa:?\s*(Sim|N[ãa]o)/i))) r.num = /sim/i.test(m[1]);
   // consumo líquido: soma das linhas do IEC/ISPE (inclui devoluções negativas)
   let k = 0, any = false;
   for (const x of t.matchAll(/(?:ISPE|IEC)\s+([−-]?\d[\d.]*)\s*kWh/gi)) { k += nb(x[1].replace("−", "-")); any = true; }
+  if (!any) {
+    // «Imposto Especial de Consumo … medido … 248 kWh»; «já faturado» e devoluções contam a menos
+    for (const x of t.matchAll(/(Imposto Especial de Consumo[^0-9]{0,60}?)(?:\d{2}\/\d{2}\/\d{4}\s+){0,2}([−-]?\d+)\s*kWh/gi)) {
+      const neg = /j[áa] faturado|devolu|anula/i.test(x[1]) || /[−-]/.test(x[2]); k += (neg ? -1 : 1) * Math.abs(nb(x[2].replace("−", "-"))); any = true; }
+  }
   if (any && k > 0) r.kwh = Math.round(k);
   let d = 0, anyd = false;
   for (const x of t.matchAll(/(?:B[óo]nus|Desconto)[^€]{0,90}?([−-])\s?(\d+[.,]\d{2})\s?€/gi)) { d += nb(x[2]); anyd = true; }
   if (anyd) r.desc = Math.round(d * 100) / 100;
-  if ((m = t.match(/TOTAL\s+(\d+[.,]\d{2})\s*€/)) || (m = t.match(/(\d+[.,]\d{2})\s*€\s*Total c\/IVA/i)) || (m = t.match(/Valor a (?:debitar|pagar):?\s*(\d+[.,]\d{2})/i))) r.tot = nb(m[1]);
+  if ((m = t.match(/TOTAL\s+(\d+[.,]\d{2})\s*€/)) || (m = t.match(/(\d+[.,]\d{2})\s*€\s*Total c\/IVA/i)) || (m = t.match(/Valor Total a Pagar:?\s*(\d+[.,]\d{2})/i)) || (m = t.match(/Valor a (?:debitar|pagar):?\s*(\d+[.,]\d{2})/i))) r.tot = nb(m[1]);
   return r;
 }
 actions(st, () => res);
