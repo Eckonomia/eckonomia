@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Preço da gasolina e do gasóleo hoje: evolução semanal | Eckonomia</title>
+<title>Preço médio do gasóleo e da gasolina hoje e evolução semanal | Eckonomia</title>
 <meta name="description" content="Preço médio do gasóleo, da gasolina 95 e do GPL Auto em Portugal esta semana, com a variação face à semana passada, a previsão para a próxima semana e quanto custa atestar.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="canonical" href="https://eckonomia.pt/combustiveis">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Eckonomia"><meta property="og:locale" content="pt_PT">
-<meta property="og:title" content="Preço da gasolina e do gasóleo hoje: evolução semanal"><meta property="og:description" content="Preço médio do gasóleo, da gasolina 95 e do GPL Auto em Portugal esta semana, com a variação face à semana passada, a previsão para a próxima semana e quanto custa atestar.">
+<meta property="og:title" content="Preço médio do gasóleo e da gasolina hoje e evolução semanal"><meta property="og:description" content="Preço médio do gasóleo, da gasolina 95 e do GPL Auto em Portugal esta semana, com a variação face à semana passada, a previsão para a próxima semana e quanto custa atestar.">
 <meta property="og:url" content="https://eckonomia.pt/combustiveis"><meta property="og:image" content="https://eckonomia.pt/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Porque é que o preço muda à segunda-feira?", "acceptedAnswer": {"@type": "Answer", "text": "Os postos costumam atualizar os preços no início da semana, acompanhando as cotações internacionais da semana anterior e eventuais mudanças no imposto (ISP) publicadas em portaria."}}, {"@type": "Question", "name": "O preço médio é o que vou pagar?", "acceptedAnswer": {"@type": "Answer", "text": "É uma média de todos os postos do continente. Postos de hipermercado e de marcas brancas costumam ficar abaixo da média; postos em autoestradas, acima."}}, {"@type": "Question", "name": "De onde vêm as previsões?", "acceptedAnswer": {"@type": "Answer", "text": "As previsões para a semana seguinte são publicadas às sextas-feiras pelo Automóvel Club de Portugal (ACP), com base nas cotações e em fontes do setor. Podem falhar, sobretudo quando o Governo muda o desconto do ISP."}}]}</script>
@@ -37,23 +37,24 @@
 <body>
 <nav class="top"><div class="wrap"><a class="logo" href="./">Eck<b>o</b>nomia</a><a href="./#calculadoras">Calculadoras</a><a href="guias/">Guias</a><a href="combustiveis">Combustíveis</a><a href="minha-poupanca">Poupança</a></div></nav>
 <header class="band"><div class="wrap">
-<h1>Preço dos combustíveis esta semana</h1>
+<h1>Preço médio dos combustíveis esta semana</h1>
 <p class="lede" id="lede">Preço médio em Portugal continental, com descontos, segundo a Direção-Geral de Energia e Geologia. Atualizado todas as segundas-feiras.</p>
 </div></header>
 <main>
 <section class="band"><div class="wrap">
 <div class="board" aria-live="polite">
-<p class="when" id="when"></p>
-<div class="fuels" id="fuels"></div>
+<p class="when" id="when"><!--gen:when-->Semana de 28 de dezembro de 2026 · estimativa da ANAREC até a DGEG publicar a média oficial<!--/gen--></p>
+<div class="fuels" id="fuels"><!--gen:fuels--><div class="fuel"><h3>Gasóleo simples</h3><div class="p">1,938 <small>€/l (estimativa)</small></div><div class="chg"><b class="up">▲ 3,3 cênt.</b> face a 21 de dezembro</div></div><div class="fuel"><h3>Gasolina 95 simples</h3><div class="p">1,862 <small>€/l (estimativa)</small></div><div class="chg"><b class="up">▲ 3,1 cênt.</b> face a 21 de dezembro</div></div><div class="fuel"><h3>GPL Auto</h3><div class="p">1,057 <small>€/l (estimativa)</small></div><div class="chg"><b class="up">▲ 2,2 cênt.</b> face a 21 de dezembro</div></div><!--/gen--></div>
 </div>
 </div></section>
 
 <section class="band" style="padding-top:0"><div class="wrap two">
 <div>
-<h2 style="margin-top:0">Evolução nas últimas semanas</h2>
+<h2 style="margin-top:0">Evolução do preço da gasolina e do gasóleo</h2>
 <div class="leg"><span><i style="background:var(--die)"></i>Gasóleo simples</span><span><i style="background:var(--gas)"></i>Gasolina 95 simples</span></div>
 <div class="fig" id="fig"><svg id="svg" role="img" aria-label="Preço semanal do gasóleo e da gasolina"></svg></div>
 <p class="note" id="yoy"></p>
+<!--gen:tabela--><h3>Preço médio por semana (€/l)</h3><table class="stack"><thead><tr><th>Semana (segunda-feira)</th><th class="n">Gasóleo simples</th><th class="n">Gasolina 95 simples</th><th class="n">GPL Auto</th></tr></thead><tbody><tr><td data-l="Semana">28 de dezembro de 2026 *</td><td data-l="Gasóleo" class="n">1,938 €</td><td data-l="Gasolina 95" class="n">1,862 €</td><td data-l="GPL Auto" class="n">1,057 €</td></tr><tr><td data-l="Semana">21 de dezembro de 2026</td><td data-l="Gasóleo" class="n">1,905 €</td><td data-l="Gasolina 95" class="n">1,831 €</td><td data-l="GPL Auto" class="n">1,035 €</td></tr><tr><td data-l="Semana">14 de dezembro de 2026</td><td data-l="Gasóleo" class="n">1,913 €</td><td data-l="Gasolina 95" class="n">1,835 €</td><td data-l="GPL Auto" class="n">1,036 €</td></tr><tr><td data-l="Semana">7 de dezembro de 2026</td><td data-l="Gasóleo" class="n">1,980 €</td><td data-l="Gasolina 95" class="n">1,846 €</td><td data-l="GPL Auto" class="n">–</td></tr><tr><td data-l="Semana">30 de novembro de 2026</td><td data-l="Gasóleo" class="n">1,986 €</td><td data-l="Gasolina 95" class="n">1,823 €</td><td data-l="GPL Auto" class="n">1,036 €</td></tr><tr><td data-l="Semana">23 de novembro de 2026</td><td data-l="Gasóleo" class="n">2,040 €</td><td data-l="Gasolina 95" class="n">1,856 €</td><td data-l="GPL Auto" class="n">–</td></tr><tr><td data-l="Semana">16 de novembro de 2026</td><td data-l="Gasóleo" class="n">2,078 €</td><td data-l="Gasolina 95" class="n">1,887 €</td><td data-l="GPL Auto" class="n">–</td></tr><tr><td data-l="Semana">9 de novembro de 2026</td><td data-l="Gasóleo" class="n">2,135 €</td><td data-l="Gasolina 95" class="n">1,922 €</td><td data-l="GPL Auto" class="n">1,016 €</td></tr><tr><td data-l="Semana">2 de novembro de 2026</td><td data-l="Gasóleo" class="n">2,205 €</td><td data-l="Gasolina 95" class="n">2,006 €</td><td data-l="GPL Auto" class="n">0,974 €</td></tr></tbody></table><p class="note">* Estimativa da ANAREC, substituída pela média oficial da DGEG quando sair.</p><!--/gen-->
 </div>
 <div>
 <div class="card" id="fc"></div>
@@ -72,7 +73,16 @@
 </div>
 </div></section>
 
+<section class="band" style="padding-top:0"><div class="wrap"><div class="card">
+<h2 style="margin-top:0">Ponha estes preços no seu site</h2>
+<p>Tem um blogue, um site de oficina ou de uma associação? Copie o código abaixo para mostrar o preço médio desta semana. Atualiza-se sozinho todas as semanas e é gratuito.</p>
+<textarea id="embed" readonly rows="4" style="width:100%;font:13px/1.4 ui-monospace,monospace;padding:10px;border:1px solid var(--line);border-radius:10px">&lt;iframe src="https://eckonomia.pt/widget/combustiveis" title="Preço dos combustíveis esta semana" width="100%" height="190" style="border:0;max-width:520px" loading="lazy"&gt;&lt;/iframe&gt;
+&lt;p style="font-size:12px;margin:4px 0"&gt;Preços: &lt;a href="https://eckonomia.pt/combustiveis"&gt;preço médio dos combustíveis, Eckonomia&lt;/a&gt;&lt;/p&gt;</textarea>
+<p style="margin:10px 0 0"><button type="button" class="pri" id="cpy">Copiar código</button> <a href="widget/combustiveis" target="_blank" rel="noopener">Ver o quadro</a></p>
+</div></div></section>
+
 <section class="band" style="padding-top:0"><div class="wrap"><article>
+<p>Quer saber se sobe ou desce? Veja a <a href="combustiveis-proxima-semana">previsão dos combustíveis para a próxima semana</a>.</p>
 <h2>Perguntas frequentes</h2>
 <details><summary>Porque é que o preço muda à segunda-feira?</summary><p>Os postos costumam atualizar os preços no início da semana, acompanhando as cotações internacionais da semana anterior e eventuais mudanças no imposto (ISP) publicadas em portaria.</p></details>
 <details><summary>O preço médio é o que vou pagar?</summary><p>É uma média de todos os postos do continente. Postos de hipermercado e de marcas brancas costumam ficar abaixo da média; postos em autoestradas, acima.</p></details>
@@ -88,25 +98,11 @@
 </main>
 <div class="byline"><span class="av">EM</span><span>Cálculos revistos por Emerson Moura, engenheiro mecânico.</span></div>
 <footer class="band"><div class="wrap"><p>Eckonomia · <a href="sobre">Sobre</a> · <a href="privacidade">Privacidade</a> · <a href="metodologia">Metodologia e fontes</a></p></div></footer>
+<script src="combustiveis-dados.js"></script>
 <script src="common.js"></script>
 <script>
 {
-// ===== Dados: atualizar todas as segundas-feiras =====
-// Preço médio (€/l) em Portugal continental, com descontos, DGEG. Uma linha por segunda-feira.
-const WEEKS = [
-  {d: "2026-11-02", die: 2.205, gas: 2.006, gpl: 0.974},
-  {d: "2026-11-09", die: 2.135, gas: 1.922, gpl: 1.016},
-  {d: "2026-11-16", die: 2.078, gas: 1.887, gpl: null},
-  {d: "2026-11-23", die: 2.040, gas: 1.856, gpl: null},
-  {d: "2026-11-30", die: 1.986, gas: 1.823, gpl: 1.036},
-  {d: "2026-12-07", die: 1.980, gas: 1.846, gpl: null}, // média DGEG de 9 de dezembro
-  {d: "2026-12-14", die: 1.913, gas: 1.835, gpl: 1.036}, // média DGEG de 16 de dezembro
-  {d: "2026-12-21", die: 1.905, gas: 1.831, gpl: 1.035}, // média DGEG de 22 de dezembro
-  {d: "2026-12-28", die: 1.938, gas: 1.862, gpl: 1.057, est: "da ANAREC"} // estimativa da ANAREC (+2 cênt. gasóleo, +1,5 gasolina) sobre a DGEG; GPL: DGEG de 26 de dezembro
-];
-const YEAR_AGO = {d: "2025-12-26", die: 1.521, gas: 1.646, gpl: null}; // média DGEG de 26/12/2025 (via ACP)
-const FORECAST = null; // previsão para 4 a 10 de janeiro sai na sexta-feira, 1 de janeiro
-// =====================================================
+const {WEEKS, YEAR_AGO, FORECAST} = window.FUEL; // dados em combustiveis-dados.js
 const {$, num, eur, n} = K;
 const MES = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
 const dia = s => `${Number(s.slice(8))} de ${MES.at(Number(s.slice(5, 7)) - 1)}`;
@@ -163,6 +159,7 @@ function draw() {
     + `<text x="${X(N) - 6}" y="${Y(last.die) - 10}" text-anchor="end" font-size="12" font-weight="600" fill="var(--ink)">${p3(last.die)}</text><text x="${X(N) - 6}" y="${Y(last.gas) + 18}" text-anchor="end" font-size="12" font-weight="600" fill="var(--ink)">${p3(last.gas)}</text>`;
 }
 const ro = new ResizeObserver(draw); ro.observe($("fig"));
+$("cpy").addEventListener("click", async () => { try { await navigator.clipboard.writeText($("embed").value); $("cpy").textContent = "Copiado ✓"; } catch (e) { $("embed").select(); } });
 }
 </script>
 </body>

@@ -3,7 +3,7 @@
 import asyncio, sys
 from playwright.async_api import async_playwright
 BASE = "http://localhost:8765/"
-PAGES = ["index", "verificar-fatura", "combustiveis", "carro-eletrico", "consumo-aparelhos", "tarifa-bi-horaria", "paineis-solares", "retorno-upac", "telhado-3d", "minha-poupanca", "metodologia", "sobre", "privacidade", "guias/index", "guias/quantos-paineis-solares", "guias/bateria-solar-vale-a-pena", "guias/tarifa-simples-ou-bi-horaria", "guias/bi-horaria-com-paineis-solares", "guias/consumo-ar-condicionado"]
+PAGES = ["index", "verificar-fatura", "combustiveis", "carro-eletrico", "consumo-aparelhos", "tarifa-bi-horaria", "paineis-solares", "retorno-upac", "telhado-3d", "minha-poupanca", "metodologia", "sobre", "privacidade", "guias/index", "guias/quantos-paineis-solares", "guias/bateria-solar-vale-a-pena", "guias/tarifa-simples-ou-bi-horaria", "guias/bi-horaria-com-paineis-solares", "guias/consumo-ar-condicionado", "combustiveis-proxima-semana", "widget/combustiveis"]
 # (página, seletor, texto esperado contido)
 CHECKS = [
   ("carro-eletrico", "#save", "€"),
@@ -15,6 +15,7 @@ CHECKS = [
   ("retorno-upac", "#pb", "8,9 anos"),
   ("verificar-fatura", "#verd", "Bate certo"),
   ("combustiveis", "#fuels", "1,938"),
+  ("combustiveis-proxima-semana", ".fuels", "1,938"),
 ]
 async def main():
     fails = []
